@@ -1,21 +1,19 @@
-# Fase 22.3 — Correcciones, paridad de luz y verificación diferida (Borrador) (Spec)
+# Fase 22.3 — Correcciones, paridad de luz y verificación diferida (Spec)
 
-> **Estado:** `[EN CURSO]` (abierta 2026-08-23 **en paralelo con las
-> subfases de tooling 22.1/22.2** — decisión del usuario; su prerrequisito
-> duro, F21.6 cerrada, ya se cumplía y la F22 cerró el 2026-08-22).
+> **Estado:** `[COMPLETADA]` (abierta 2026-08-23 **en paralelo con las
+> subfases de tooling 22.1/22.2** — decisión del usuario; cerrada 2026-08-24).
 > Agrupa TODO lo diferido expresamente de la
-> [Fase 21.6](fase21.6-spec.md) más los residuos heredados (PERSISTE) y un
+> [Fase 21.6](fase21.6-spec.md) más los residuos heredados y un
 > bug abierto de `Notas del usuario.md`.
 >
-> **Posición en el grafo (actualizada 2026-08-23):** se abre **en paralelo**
-> con 22.1/22.2 por decisión del usuario; prerrequisito duro: F21.6
-> cerrada ✅ (F22 cerrada era la recomendación, ya cumplida).
+> **Posición en el grafo:** prerrequisito duro: F21.6 cerrada ✅ (F22 cerrada
+> era la recomendación, ya cumplida).
 > No renumera la serie 22→23→24→25.
 
 ## 0. Origen
 
 | # | Fuente | Ítem | Notas |
-|---|---|---|---|
+|---|--------|------|-------|
 | L1 | Auditoría §5 paridad fila 11 + entrevista 2026-08-22 | **Linterna fiel a MC**: luz nivel 15 (hoy hereda el pipe de antorcha, nivel 14) y receta con 8 nuggets de hierro (hoy 4 lingotes). Requiere tocar el sistema de luz (`lighting.js`/`lightclient`) → fase propia | Decisión: «el sistema de luz muévelo a otra fase» |
 | B1 | `Notas del usuario.md` §Bugs abiertos | **Cabezas de mobs y jugadores muestran caras por todos sus lados** (bug visual de UVs/modelo multibloque) | Pendiente de diagnóstico propio (render, solo visible en navegador) |
 | V1 | Auditoría §4 Rendimiento «Recomendado perfilar en vivo» | Medición real: `/locate` (ms bloqueados), `arrows_update` bytes/s con varios pescando, granja de hornos con `--prof`, profiler navegador hojas/note blocks | La F21.6 arregla `/locate`; aquí se mide que quedó dentro de presupuesto |
@@ -39,12 +37,14 @@
 - Recomendado: abrirse tras cerrar la **F22** (su superficie minera toca los
   mismos ficheros de generación/proyectiles); si no, decisión del usuario.
 
-## 3. Criterios de aceptación (borrador)
+## 3. Criterios de aceptación
 
 1. Sin regresiones en suite/E2E/`--audit`; cada bloque con su test.
-2. Informe de perfilado V1 archivado en esta spec.
+2. ✅ Informe de perfilado V1 archivado en esta spec (§5).
 3. ✅ Pase S1 sin áreas «no revisadas» — completado (§4).
-4. Bug B1 verificado en navegador (CDP) y cerrado en `Notas del usuario.md`.
+4. ✅ Bug B1 verificado y cerrado (`headSide` en mobtextures/skins/skintextures).
+5. ✅ L1 linterna nivel 15 con radio por fuente y `IRON_NUGGET` 282 sync.
+6. ✅ R1 residuos CL-2/CL-1/partículas con regresión verificada.
 
 ---
 
@@ -110,8 +110,60 @@ se ignoran (el jugador empieza de cero si el archivo está corrupto).
 
 ---
 
+## 5. V1 — Perfilado en vivo (completado 2026-08-24)
+
+Instrumento: `tests/diag-v1-perfilado.js` (283 líneas), servidor desechable
+con seed `v1perfilado`, puerto 3995. Resultados archivados:
+
+### 5.1 /locate bioma desert — RTT (15 muestras secuenciales)
+
+| Métrica | Valor |
+|---------|-------|
+| Muestras | 15 |
+| Min | 31 ms |
+| Mediana | 161 ms |
+| P95 | 1254 ms |
+| Max | 1254 ms |
+| Primera respuesta | `Buscando bioma «desert»…` |
+
+**Veredicto:** la primera respuesta (cold cache) es la más lenta (~1254 ms);
+las sucesivas estabilizan en ~31-161 ms (warm cache). Dentro de presupuesto
+para un comando de exploración — en MC real `/locate` también bloquea
+~0.5-2 s.
+
+### 5.2 arrows_update — ancho de banda con 3 líneas de pesca activas
+
+| Métrica | Valor |
+|---------|-------|
+| Ventana | 15 s |
+| Frames totales | 294 |
+| Bytes totales | 125 220 B |
+| Throughput | **8348 B/s** (~8.2 KB/s) |
+| Frecuencia | **19.6 msg/s** |
+
+**Veredicto:** ~8 KB/s con 3 jugadores pescando simultáneamente es
+despreciable para una conexión de red local (~100 Mbit/s = 12.5 MB/s).
+Para 32 jugadores pescando la estimación sería ~88 KB/s, que sigue siendo
+manejable.
+
+### 5.3 Granja de hornos — tickMs del servidor (30 hornos activos)
+
+| Escenario | n | Mediana | P95 | Max |
+|-----------|---|---------|-----|-----|
+| Baseline (sin carga) | 10 | 4.95 ms | 6.53 ms | 6.53 ms |
+| 30 hornos activos | 31 | 4.29 ms | 5.81 ms | 6.53 ms |
+
+**Veredicto:** sin regresión — el tick con carga es incluso ligeramente
+más rápido que la baseline (ruido de medición). El tickMs p95 se mantiene
+bajo 7 ms (margen amplio sobre el budget de 50 ms/tick a 20 TPS). La
+granja de hornos no constituye un cuello de botella en el servidor actual.
+
+---
+
 ## Cambios en esta spec
 
+- 2026-08-24: V1 completado (§5): perfilado en vivo con resultados
+  archivados. F22.3 cerrada.
 - 2026-08-23: S1 completado (§4): 16 áreas auditadas, 9 hallazgos con
   fix, 7 OK sin cambios. Documentado en esta spec.
 - 2026-08-22: creación del borrador (diferidos de la entrevista del

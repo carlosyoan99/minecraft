@@ -40,6 +40,7 @@ graph LR
     F22_1[Fase 22.1 · Tooling: CI, Dependabot, madge/knip, stats.js] --> F22
     F22_2[Fase 22.2 · JSDoc + tsc --noEmit (sin build step)] --> F22
     F22_3[Fase 22.3 · Correcciones y paridad diferidas] --> F21_6
+    F22_3 -.-> F22
     F23[Fase 23 · Diferidos F22] --> F22
     F24[Fase 24 · Nether Update] --> F23
     F25[Fase 25 · End Update] --> F24
@@ -54,7 +55,8 @@ graph LR
     classDef active fill:#e9c46a,stroke:#b98a00,color:#222;
     classDef planned fill:#6a6a6a,stroke:#444,color:#fff;
     class F0,F1,F2,F3,F4,F5,F6,F7,F8,F9,F9_5,F10,F11,F12,F13,F14,F15,F16,F17,F18,F19,F19_5,F19_6,F20,F21,F21_5,F21_6,F22 done;
-    class F22_1,F22_3 active;
+    class F22_1 active;
+    class F22_3 done;
     class F22_2 done;
     class F23,F24,F25,F26,F26_5,F27,F27_5,F28,F29 planned;
 ```
@@ -93,7 +95,7 @@ graph LR
 | 22 | [`fase22-spec.md`](docs/spec/fase22-spec.md) | **F21.6 cerrada** | ✅ **Cerrada (2026-08-22)** — suite 64/64, E2E 7/7, `--audit` 8/8; A1 mantiene 128 (A6 no aplica) |
 | 22.1 | [`fase22.1-spec.md`](docs/spec/fase22.1-spec.md) | F22 cerrada | 🟠 **En curso** — tooling: CI bloqueante, Dependabot, `madge`/`knip`, `stats.js` tras toggle |
 | 22.2 | [`fase22.2-spec.md`](docs/spec/fase22.2-spec.md) | F22 cerrada (**en paralelo con 22.1**, decisión del usuario 2026-08-23; antes exigía 22.1) | ✅ **Cerrada (2026-08-23)** — `// @ts-check` en **todos los 36 módulos server/** + public/constants, `@typedef` Player/World/Armor/RespawnPoint, lib es2022 |
-| 22.3 | [`fase22.3-spec.md`](docs/spec/fase22.3-spec.md) | F21.6 cerrada (**en paralelo con 22.1/22.2**, decisión del usuario 2026-08-23; el grafo anterior exigía 22.2) | 🟠 **En curso** — linterna luz 15, bug cabezas, perfilado, pase servidor, residuos CL-* |
+| 22.3 | [`fase22.3-spec.md`](docs/spec/fase22.3-spec.md) | F21.6 cerrada (**en paralelo con 22.1/22.2**, decisión del usuario 2026-08-23) | ✅ **Cerrada (2026-08-24)** — L1 linterna, B1 cabezas, S1 pase servidor 16 áreas, V1 perfilado, R1 residuos |
 | 23 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada | 📝 Prospectiva |
 | 24 | [`fase24-spec.md`](docs/spec/fase24-spec.md) | F23 cerrada | 📝 Prospectiva |
 | 25 | [`fase25-spec.md`](docs/spec/fase25-spec.md) | F24 cerrada | 📝 Prospectiva |

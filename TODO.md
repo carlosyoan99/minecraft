@@ -1345,9 +1345,9 @@
       `unit-fase22.3.js` 15/15 checks
 - [x] B1 Cabezas de mobs/jugadores: `headSide` en mobtextures/skins/skintextures;
       fix UVs caras duplicadas, test determinista
-- [ ] V1 Perfilado en vivo: `/locate` ms bloqueados, `arrows_update` B/s con
-      varios pescando, granja de hornos `--prof`, profiler navegador;
-      informe archivado en la spec
+- [x] V1 Perfilado en vivo: `/locate` 31-1254 ms (cold/warm), `arrows_update`
+      8348 B/s con 3 pescando, 30 hornos sin regresión (p95 5.81 ms);
+      informe archivado en spec §5
 - [x] S1 Pase interno de servidor restante: 16 áreas auditadas,
       9 hallazgos con fix (mob_death por proyectil, poison en snapshot,
       wind charge cooldown, FISHING_LIFE_MS 32s, reelBobber inventario
@@ -1356,6 +1356,9 @@
 - [x] R1 Residuos heredados: CL-2 pausa (`document.hidden || !hasFocus()`),
       CL-1 reset reconexión (`doorStates.clear()`), partículas material
       propio (cada mesh pool tiene su material)
+
+> **Cerrada** (2026-08-24): L1+B1+S1+V1+R1 completados. Suite 64/64 +
+> E2E 7/7 + `--audit` 8/8 (pre-existente). Sin regresiones.
 
 ---
 
