@@ -35,6 +35,12 @@ jobs:
           node --check server/*.js
           node --check public/*.js
 
+      # Fase 22.2 (Bloque D, decisión al cierre): con los módulos B
+      # (constantes, red y guardado) cubiertos y limpios, el chequeo de tipos
+      # pasa a BLOQUEANTE en el mismo lugar donde se exige biome 0 errores.
+      - name: Chequeo de tipos (tsc --noEmit)
+        run: npm run typecheck
+
       - name: Lint (biome, informativo)
         run: npm run lint || true
 

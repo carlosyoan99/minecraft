@@ -187,8 +187,7 @@ const ROOT = path.join(__dirname, "..");
 	// expiraba a 15 s y ~60 % de lanzamientos nunca llegaban a picar.
 	r.check(
 		"S1 FISHING_LIFE_MS ≥ BITE_MIN+BITE_RANGE (la línea espera el bocado)",
-		fishing.FISHING_LIFE_MS >=
-			fishing.BITE_MIN_MS + fishing.BITE_RANGE_MS
+		fishing.FISHING_LIFE_MS >= fishing.BITE_MIN_MS + fishing.BITE_RANGE_MS
 	);
 
 	// 3.2: con el inventario lleno la línea SIGUE en el agua (se puede
@@ -232,8 +231,7 @@ const ROOT = path.join(__dirname, "..");
 	r.check(
 		"S1 arrowSnapshot incluye poison",
 		projectiles.arrowSnapshot({ x: 0, y: 0, z: 0, poison: true }).poison ===
-			true &&
-			projectiles.arrowSnapshot({ x: 0, y: 0, z: 0 }).poison === false
+			true && projectiles.arrowSnapshot({ x: 0, y: 0, z: 0 }).poison === false
 	);
 
 	// 4.1: restorePlayer sana stacks corruptos del JSON (id inválido → null,
@@ -254,10 +252,7 @@ const ROOT = path.join(__dirname, "..");
 					null,
 					{ id: 3, count: -5 }
 				],
-				bundle: [
-					{ id: 102, count: 2 },
-					...new Array(8).fill(null)
-				],
+				bundle: [{ id: 102, count: 2 }, ...new Array(8).fill(null)],
 				respawnPoint: { x: "NaN", y: 1, z: 2 }
 			})
 		);

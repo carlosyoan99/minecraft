@@ -31,7 +31,7 @@ WS_URL=ws://localhost:3998 node tests/run.js --e2e   # solo E2E (necesita servid
 SEED=miSemilla2026 PORT=3998 node server.js  # servidor E2E (Fase 17: SIN SEED arranca en modo menú y nunca envía init; el E2E del menú levanta su propio servidor sin SEED)
 npm run lint                    # biome check . (en CI va con || true: informativo)
 npm run lint:fix / format       # biome con escritura (tabs, comillas dobles)
-npm run typecheck               # tsc --noEmit, informativo: solo verifica archivos con // @ts-check (tipos compartidos en server/types.js)
+npm run typecheck               # tsc --noEmit, BLOQUEANTE en CI: solo verifica archivos con // @ts-check (tipos compartidos en server/types.js)
 npm run graph                   # madge: dependencias circulares (informativo)
 npm run deadcode                # knip: código muerto (informativo; entry = server/net.js)
 ```

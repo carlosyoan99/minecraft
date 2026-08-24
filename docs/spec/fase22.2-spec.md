@@ -64,9 +64,14 @@ existe, no rediseñarlo.
 - [x] `npm run typecheck` arranca como **informativo, no bloqueante**
       (no impide cerrar una fase ni hacer commit) mientras la cobertura
       del Bloque B es baja.
-- [x] Con los módulos del Bloque B limpios (constantes + red + guardado),
-      se mantiene **informativo**: decisión documentada de no hacerlo
-      bloqueante todavía (cobertura aún no total).
+- [x] Con los módulos del Bloque B limpios (constantes + red + guardado)
+      y la cobertura del lado SERVIDOR total (36/36 módulos con
+      `// @ts-check`, cierre 2026-08-23/24), la condición que motivaba
+      mantenerlo informativo («cobertura aún no total») queda superada:
+      **decisión final — BLOQUEANTE en CI** (`.github/workflows/ci.yml`,
+      paso propio tras `node --check`, mismo lugar donde se exige
+      `biome` 0 errores). La adopción en `public/` sigue incremental
+      (`constants.js`, `network.js` + `window.d.ts`).
 
 ## 6. Bloque E — Prueba de valor concreta
 
@@ -151,6 +156,11 @@ existe, no rediseñarlo.
 - 2026-08-23: cierre completo (Bloque B ampliado a net.js + save*.js;
   Bloque C ampliado con Player/World/Armor/RespawnPoint; Bloque D
   mantiene informativo).
+- 2026-08-24: decisión D revisada — con la cobertura del servidor total
+  y limpia, `typecheck` pasa a **BLOQUEANTE en CI** (paso propio en
+  `.github/workflows/ci.yml`); CLAUDE.md/AGENTS.md actualizados en
+  consecuencia. `public/window.d.ts` declara los globales `__mc*` que
+  los módulos tipados del cliente escriben.
 - 2026-08-23: ampliación del Bloque B a **todos los 36 módulos server/**
   (el día del cierre original se cubrieron net.js + save×4 + types.js;
   la ampliación se hizo el mismo día con el mismo criterio de `@type {any}`

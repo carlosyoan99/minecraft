@@ -6,7 +6,7 @@
 > Este archivo se actualiza al **abrir**, **cerrar** o **cambiar de rumbo**
 > una fase (no es un log histórico: es un panel de control).
 
-**Última actualización:** 2026-08-22
+**Última actualización:** 2026-08-24
 
 ---
 
@@ -14,12 +14,29 @@
 
 | | |
 | --- | --- |
-| **Fase** | **22.2 — JSDoc + `tsc --noEmit`** [`[EN CURSO]`](docs/spec/fase22.2-spec.md) (A-C completos, D informativo) + **22.3 — Correcciones diferidas** [`[EN CURSO]`](docs/spec/fase22.3-spec.md) (22.1 cerrada ✅) |
-| **Prerrequisito** | **F22 cerrada ✅** (suite 64/64, E2E 7/7, `--audit` 8/8, biome 0). 22.2 exige 22.1 ✅; 22.3 exige F21.6 ✅ |
-| **Trabajo en curso** | 22.2: A (typescript+tsconfig ✅), B (@ts-check constants ✅, net/save diferidos), C (types.js ✅), D (informativo), E (prueba valor ✅), F (CLAUDE.md ✅) · 22.3: linterna luz 15 (L1), bug cabezas (B1), perfilado (V1), pase servidor (S1), residuos CL-* (R1) |
-| **Diferidos F21.6 → 22.3** | Linterna/luz nivel 15, bug cabezas de mobs, perfilado en vivo, pase interno de servidor y residuos CL-* → **[Fase 22.3](docs/spec/fase22.3-spec.md)** |
+| **Fase** | **Ninguna EN CURSO** — las subfases 22.x están cerradas. Siguiente a abrir: **23 — Diferidos de la F22** ([spec borrador](docs/spec/fase23-spec.md), prerrequisito F22 ✅) |
+| **Prerrequisito** | F22 + 22.1 + 22.2 + 22.3 cerradas ✅ |
+| **Trabajo en curso** | — |
 | **Bloqueantes** | Ninguno |
-| **Próximo paso** | Cerrar 22.2 (net/save con @ts-check) o continuar con 22.3 |
+| **Próximo paso** | Abrir F23 desde su spec borrador |
+
+> **Subfases 22.x cerradas (2026-08-23/24)**
+> - **22.1 — Tooling**: CI bloqueante, Dependabot, madge/knip, stats.js+F3 GPU.
+> - **22.2 — JSDoc + tsc**: `// @ts-check` en los **36 módulos server/** +
+>   `public/constants.js` y `public/network.js`; tipos compartidos en
+>   `server/types.js`; prueba de valor (bug `birchLogs` detectado por tsc);
+>   decisión final: `typecheck` **BLOQUEANTE en CI** (cobertura total del
+>   servidor superó la condición que lo mantenía informativo). Sin build step.
+> - **22.3 — Correcciones diferidas**: L1 linterna fiel (luz nivel 15,
+>   receta 8 nuggets); B1 cabezas (`headSide`, UVs por cara); R1 residuos
+>   CL-1/CL-2 + materiales de partículas; S1 pase servidor (16 áreas,
+>   9 fixes: mob_death por proyectil, poison en snapshot, cooldown wind
+>   charge, pesca 32 s + reelBobber, saneamiento restorePlayer, creaking
+>   se congela, reset de estado entre mundos, jukebox floor+p.send, miel
+>   validada); V1 perfilado en vivo (`tests/diag-v1-perfilado.js`):
+>   `/locate` mediana 34 ms, arrows_update ~8,3 kB/s con 3 pescando,
+>   30 hornos sin regresión (p95 < 7 ms). Suite 65/65, E2E 7/7,
+>   `--audit` 9/9.
 
 > **Fase 22 cerrada (2026-08-22)** — profundidad, minerales y fauna
 > 1.17–1.21: A1 veredicto altura (**se mantienen 128 bloques**, `SCHEMA_VERSION`
@@ -68,18 +85,19 @@
 | 21.6 — Correcciones de la auditoría y paridad MC (pre-F22) | [`fase21.6-spec.md`](docs/spec/fase21.6-spec.md) | ✅ **Cerrada (2026-08-22)** — A seguridad (`/locate` incremental+caché, allowlist Origin sin bypass), B escudo/maza (proyectil, reválida mano, desgastes), C mochila (close, repintado, split ≤MAX_STACK sin pérdida), D jukebox/note (validación, stopDisc, persistencia aditiva en `world.json`), E `/summon` cuota+clamp, F powerPreference; **bloque P — manda MC real**: escudo total, pesca 5-30 s, loot fiel, miel 2,4, bambú 2→2, maza consume caída, blast data-driven; suite **63/63** (`unit-fase21.6.js` 115 checks), E2E 7/7, `--audit` 8/8 |
 | 22 — Profundidad, minerales y fauna 1.17–1.21 | [`fase22-spec.md`](docs/spec/fase22-spec.md) | ✅ **Cerrada (2026-08-22)** — A1 altura 128 (SCHEMA_VERSION 6 intacto), A2 terreno 1.18, A3 deepslate, A4 raw ores, A5 cobre, B1 amatista (block/cluster/shard), B2 catalejo, C1 Deep Dark/sculk, D1 rana, G1 rate limit por conexión; A6 no-aplicable (veredicto A1); suite **64/64** (`unit-fase22.js` 115 checks), E2E 7/7, `--audit` 8/8 |
 | 22.1 — Tooling: CI, Dependabot, madge/knip, stats.js | [`fase22.1-spec.md`](docs/spec/fase22.1-spec.md) | ✅ **Cerrada (2026-08-22)** — CI Actions bloqueante, Dependabot semanal, madge/knip informativos, stats.js + GPUStatsPanel+F3, addons three (BufferGeometryUtils, tween, Line2) vendorizados e integrados; suite **64/64**, `node --check` limpio |
+| 22.2 — JSDoc + `tsc --noEmit` (sin build step) | [`fase22.2-spec.md`](docs/spec/fase22.2-spec.md) | ✅ **Cerrada (2026-08-23/24)** — `// @ts-check` en los **36 módulos server/** + `public/constants.js` + `public/network.js`, tipos compartidos (`server/types.js`), prueba de valor `birchLogs`; decisión final: `typecheck` **bloqueante en CI**; `public/window.d.ts` para los globales `__mc*` |
+| 22.3 — Correcciones y paridad diferidas | [`fase22.3-spec.md`](docs/spec/fase22.3-spec.md) | ✅ **Cerrada (2026-08-24)** — L1 linterna fiel (luz 15, 8 nuggets), B1 cabezas (`headSide`), R1 residuos CL-1/CL-2 + partículas, S1 pase servidor (16 áreas, 9 fixes), V1 perfilado en vivo (`tests/diag-v1-perfilado.js`: locate mediana 34 ms, arrows ~8,3 kB/s con 3 pescando, hornos sin regresión); suite **65/65**, E2E 7/7, `--audit` **9/9** |
 
-**Línea base de la próxima fase (F23):** la del cierre de la F22:
-suite **64/64 unitarios**, **E2E 7/7**, `--audit` 8/8 verdes, biome
-0 errores, `node --check` limpio.
+**Línea base de la próxima fase (F23):** la del cierre de las 22.x:
+suite **65/65 unitarios**, **E2E 7/7**, `--audit` 9/9 verdes, biome
+0 errores, `node --check` limpio, `npm run typecheck` limpio
+(bloqueante en CI).
 
 ## Prospectiva (planificadas, sin implementar)
 
 | Fase | Spec | Prerrequisito |
 | --- | --- | --- |
-| 22.2 — JSDoc + `tsc --noEmit` (sin build step) | [`fase22.2-spec.md`](docs/spec/fase22.2-spec.md) | 22.1 cerrada ✅ |
-| 22.3 — Correcciones y paridad diferidas (borrador; era la antigua 22.1) | [`fase22.3-spec.md`](docs/spec/fase22.3-spec.md) | F21.6 cerrada ✅ |
-| 23 — Diferidos de la F22 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada |
+| 23 — Diferidos de la F22 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada ✅ |
 | 24 — Nether Update | [`fase24-spec.md`](docs/spec/fase24-spec.md) | F23 cerrada |
 | 25 — End Update (sin dragón) | [`fase25-spec.md`](docs/spec/fase25-spec.md) | F24 cerrada |
 
