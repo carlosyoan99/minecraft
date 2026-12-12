@@ -33,6 +33,7 @@ const recetas = require("../recetas.json");
 // localmente porque el handler del cubo lo invoca a través de la instancia.
 world.setDiskLoader(() => null);
 mobs.setSpawnSafeRadius(0);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 
 let total = 0;
 let failed = 0;

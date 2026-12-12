@@ -284,5 +284,6 @@ function fallDamageExpect(blocks) {
 }
 
 world.setDiskLoader(null);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 console.log(`${ok} OK, ${fail} FAIL (telemetría de daño)`);
 process.exit(fail ? 1 : 0);

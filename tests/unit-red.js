@@ -1853,4 +1853,5 @@ function connect() {
 }
 
 world.setDiskLoader(null);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 process.exit(fails ? 1 : 0);

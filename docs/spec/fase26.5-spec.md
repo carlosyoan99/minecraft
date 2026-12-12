@@ -9,7 +9,7 @@
 > `fase26-spec.md`, dividida por las razones ahí explicadas.
 > Actualizado 2026-08-20 (entrevista): alineado con el catálogo mínimo
 > de encantamientos de F26 y el orden F29→F26→F27→F28.
-> Estado: prospectiva.
+> Estado: [PROSPECTIVA].
 
 ## 0. Origen
 

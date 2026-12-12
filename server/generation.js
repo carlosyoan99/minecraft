@@ -406,8 +406,8 @@ function generateChunk(cx, cz) {
 						block = B.AIR;
 						if (y === height - 2) carvedTop = true;
 					} else {
-						block = B.STONE;
-						if (y > WORLD_MIN_Y + 4) {
+						block = y < 0 ? B.DEEPSLATE : B.STONE;
+						if (y >= WORLD_MIN_Y + 1) {
 							// Fase 21.5 (B1): veta de piedra pulida — la piedra base se
 							// sustituye ANTES de evaluar los minerales (las menas tienen
 							// prioridad por estar más arriba en la cadena; si el roll de

@@ -266,7 +266,7 @@ async function main() {
 		{
 			const dbg = await cdp.eval(`
 				(async () => {
-					const m = await import("/public/particles.js");
+					const m = await import("/particles.js");
 					m.spawnBlockBreak(8, 40, 8, 1);
 					m.spawnBlockBreak(12, 42, 10, 1); // mismo bloque → mismo color
 					return m.__particlesDebug();
@@ -290,7 +290,7 @@ async function main() {
 		{
 			const uv = await cdp.eval(`
 				(async () => {
-					const m = await import("/public/mobs.js");
+					const m = await import("/mobs.js");
 					const g = m.makeHumanoid("steve");
 					let head = null;
 					g.traverse((o) => {

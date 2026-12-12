@@ -4,7 +4,7 @@
 > original), entrevista con el usuario (2026-08-20) y
 > `docs/audits/auditoría-2026-08-18.md`.
 > Fecha: 2026-08-20 · Proyecto: clon de Minecraft.
-> Estado: **EN CURSO** (cuarta fase del orden post-F25).
+> Estado: [PROSPECTIVA] (cuarta fase del orden post-F25; ver planificación en TODO/DEPENDENCIAS).
 > Prerrequisito: Fase 27 cerrada. Independiente de F26/F26.5/F28.
 
 ## 0. Origen (de dónde sale cada tarea)

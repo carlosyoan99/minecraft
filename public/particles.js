@@ -117,8 +117,10 @@ function burst(x, y, z, blockId, count, speed) {
 	const colorHex = BLOCK_COLORS[blockId] ?? 0x888888;
 	const center = Math.floor(x) + 0.5; // centro del bloque (x, y, z son enteros)
 	ensureLoop();
-	if (alive.length >= MAX_ALIVE) return; // tope duro (CL-8): no reservar más
-	for (let i = 0; i < count; i++) {
+	const slots = MAX_ALIVE - alive.length;
+	const n = Math.min(count, slots);
+	if (n <= 0) return;
+	for (let i = 0; i < n; i++) {
 		const a = Math.random() * Math.PI * 2;
 		const r = (0.3 + Math.random() * 0.9) * speed;
 		alive.push({

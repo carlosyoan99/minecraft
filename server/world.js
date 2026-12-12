@@ -174,7 +174,7 @@ function readChunkFile(file, origen) {
 	// Fase 15 (D5): migración v5 → v6. Los chunks v5 son 16×64×16 (local y =
 	// mundo y, 0..63); el mundo nuevo es −64..+63, así que el dato viejo se
 	// desplaza al nuevo local y 64..127 (mundo 0..63) y el fondo nuevo
-	// (mundo −64..−1) se rellena con bedrock + piedra. Las construcciones de
+	// (mundo −64..−1) se rellena con bedrock + deepslate. Las construcciones de
 	// la superficie se conservan tal cual; solo el subsuelo nuevo queda sin
 	// cuevas (los chunks recién generados con v6 sí las tienen).
 	if (
@@ -212,7 +212,7 @@ function readChunkFile(file, origen) {
 // Migra un chunk v5 (16×64×16, local y == mundo y 0..63) al layout v6
 // (16×128×16, local y = mundo y − WORLD_MIN_Y): el dato viejo sube a local
 // 64..127 y el fondo (local 0..63 = mundo −64..−1) se rellena con bedrock
-// (local 0) y piedra. Determinista y sin estado: mismo input → mismo output.
+// (local 0) y deepslate. Determinista y sin estado: mismo input → mismo output.
 function migrateV5Chunk(oldData) {
 	const out = new Uint8Array(CHUNK_SIZE * WORLD_HEIGHT * CHUNK_SIZE);
 	for (let ly = 0; ly < 64; ly++) {
@@ -223,7 +223,7 @@ function migrateV5Chunk(oldData) {
 	for (let x = 0; x < CHUNK_SIZE; x++) {
 		for (let z = 0; z < CHUNK_SIZE; z++) {
 			out[idx(x, 0, z)] = B.BEDROCK; // local 0 = mundo −64
-			for (let ly = 1; ly < -WORLD_MIN_Y; ly++) out[idx(x, ly, z)] = B.STONE;
+			for (let ly = 1; ly < -WORLD_MIN_Y; ly++) out[idx(x, ly, z)] = B.DEEPSLATE;
 		}
 	}
 	return out;

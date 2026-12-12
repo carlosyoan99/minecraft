@@ -219,5 +219,6 @@ check("A ya no está conectado", !state.players.has(A.player.id));
 
 state.players.clear();
 world.setDiskLoader(null);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 console.log(`${ok} OK, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);

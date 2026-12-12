@@ -50,6 +50,7 @@ const { B, I, SCHEMA_VERSION, CREATIVE_ITEMS } = constants;
 
 // Forzar generación fresca (sin leer el world/ real del proyecto).
 world.setDiskLoader(() => null);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 crafting.loadRecipes();
 
 let fails = 0;

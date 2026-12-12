@@ -27,10 +27,11 @@ cada fase (qué se hizo y cómo) en las specs de
 
 ## Requisitos
 
-- Node.js 18+ (el servidor usa CommonJS; el cliente ES modules).
-- Sin frameworks, sin bundlers, sin TypeScript a propósito. Si
-  crees que hace falta una dependencia nueva, justifícala: el
-  proyecto prefiere "20 líneas de JS plano" a una librería más.
+- Node.js 22+ (el servidor usa CommonJS; el cliente ES modules).
+- Sin frameworks, sin bundlers; typecheck con `tsc --noEmit` sobre
+  JSDoc, sin transpilar a TypeScript. Si crees que hace falta una
+  dependencia nueva, justifícala: el proyecto prefiere "20 líneas de JS
+  plano" a una librería más.
 
 ## Cómo ejecutar los tests
 

@@ -14,6 +14,7 @@ const playerHelpers = require("../server/players.js");
 const { B, DAY_CYCLE_MS, DAY_PHASES } = require("../server/constants.js");
 
 world.setDiskLoader(() => null);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 crafting.loadRecipes();
 
 let fails = 0;

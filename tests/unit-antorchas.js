@@ -27,6 +27,7 @@ const path = require("node:path");
 
 // Forzar generación fresca (sin leer el world/ real del proyecto).
 world.setDiskLoader(() => null);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 crafting.loadRecipes(); // las tablas de recetas se leen del disco (como unit-red.js)
 
 let fails = 0;

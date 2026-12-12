@@ -6,7 +6,7 @@ en [`mecanicas.md`](./mecanicas.md); aquí está el *cómo se usa*.
 
 ## Requisitos
 
-- **Node.js 18+** (CommonJS, sin transpilación).
+- **Node.js 22+** (CommonJS, sin transpilación).
 - `npm install` una vez (dependencias: `express`, `ws`,
   `simplex-noise`, `uuid`).
 - Puerto libre (3000 por defecto; `PORT` para cambiarlo).

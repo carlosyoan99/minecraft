@@ -168,7 +168,7 @@ registra por política). Ver [`docs/public/help.md`](docs/public/help.md).
 
 | Necesario | requerido |
 |---|---|
-| Node.js | 18+ (CommonJS, sin transpilación) |
+| Node.js | 22+ (CommonJS, sin transpilación) |
 | Dependencias | `express`, `ws`, `simplex-noise`, `uuid` (`npm install`) |
 | Disco | espacio para `world/<semilla>/` (chunks gzip por archivo + `world.json` + `.bak`); ~1-2 MB por área de radio 4 |
 | Puerto | `3000` por defecto; configurable con `PORT` |

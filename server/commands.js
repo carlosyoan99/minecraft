@@ -813,7 +813,7 @@ function executeCommand(player, raw, ctx) {
 			if (target === undefined) {
 				systemMessage(
 					player,
-					"Uso: /time set <day|noon|night|midnight|ms 0-239999>"
+					"Uso: /time set <day|noon|night|midnight|ms 0-1199999>"
 				);
 				break;
 			}

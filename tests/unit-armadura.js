@@ -16,6 +16,7 @@ const playerHelpers = require("../server/players.js");
 const { I, ARMOR_SLOTS, ARMOR_DURABILITY } = require("../server/constants.js");
 
 world.setDiskLoader(() => null);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 crafting.loadRecipes();
 
 let fails = 0;

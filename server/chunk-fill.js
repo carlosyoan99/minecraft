@@ -11,6 +11,8 @@
 // CHUNK_SIZE (constants) y el tamaño de lote CHUNK_FILL_PER_TICK.
 // ============================================================
 
+const WebSocket = require("ws");
+
 // Genera y envía un lote de chunks por cada jugador en juego. Idempotente:
 // ensureChunksAround/moves ya cachearon los chunks (no se regeneran) y aquí
 // solo se procesan los del radio NO generados aún.

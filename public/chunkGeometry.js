@@ -199,6 +199,12 @@ const FACES = [
 	} // -Z
 ];
 
+// Repetición por celda dentro de una tesela atlas. En quads greedy fusionados,
+// la textura se repite `w` veces en el eje U del quad y `h` veces en el eje V.
+function uvRepeatScales(face, w, h, uAxis, vAxis) {
+	return [w, h];
+}
+
 function cIdx(x, y, z) {
 	return (y * CHUNK_SIZE + z) * CHUNK_SIZE + x;
 }
@@ -325,7 +331,12 @@ export function buildChunkGeometryData({
 		pos: new Float32Buffer(60000, 3),
 		norm: new Float32Buffer(60000, 3),
 		uv: new Float32Buffer(60000, 2),
-		col: new Float32Buffer(60000, 3)
+		col: new Float32Buffer(60000, 3),
+		// Repetición por tesela atlas para quads greedy fusionados. `uv` sigue
+		// conteniendo la tesela base por celda; el shader usa estos atributos.
+		mcTileOrigin: new Float32Buffer(60000, 2),
+		mcTileScale: new Float32Buffer(60000, 2),
+		mcUvRepeat: new Float32Buffer(60000, 2)
 	};
 	const water = {
 		pos: new Float32Buffer(4000, 3),
@@ -337,7 +348,10 @@ export function buildChunkGeometryData({
 		pos: new Float32Buffer(2000, 3),
 		norm: new Float32Buffer(2000, 3),
 		uv: new Float32Buffer(2000, 2),
-		col: new Float32Buffer(2000, 3)
+		col: new Float32Buffer(2000, 3),
+		mcTileOrigin: new Float32Buffer(2000, 2),
+		mcTileScale: new Float32Buffer(2000, 2),
+		mcUvRepeat: new Float32Buffer(2000, 2)
 	};
 	const torch = {
 		pos: new Float32Buffer(2000, 3),
@@ -660,7 +674,9 @@ export function buildChunkGeometryData({
 		const uAxis = (nAxis + 1) % 3;
 		const vAxis = (nAxis + 2) % 3;
 		const target = key & 3; // 0 terreno, 1 lava, 2 agua
-		const tileIdx = (key >> 2) & 0x3f;
+		// 8 bits de tesela: el atlas F22 supera las 63 teselas originales.
+		// light/ao viven por encima sin solaparse con tileIdx.
+		const tileIdx = (key >> 2) & 0xff;
 		const buf = target === 2 ? water : target === 1 ? lava : terrain;
 		// El agua usa su textura DEDICADA (tesela completa 0..1); el resto el
 		// rectángulo de su tesela en el atlas.
@@ -668,6 +684,10 @@ export function buildChunkGeometryData({
 			target === 2 ? [0, 0, 1, 1] : tileRectFn(tileIdx);
 		const cornerAt = (axis) => (axis === nAxis ? s : axis === uAxis ? u0 : v0);
 		const extentAt = (axis) => (axis === nAxis ? 1 : axis === uAxis ? w : h);
+		const [repeatU, repeatV] = uvRepeatScales(face, w, h, uAxis, vAxis);
+		const mcTileOrigin = [u0t, v0t];
+		const mcTileScale = [u1t - u0t, v1t - v0t];
+		const mcUvRepeat = [];
 		// Los 4 vértices de las esquinas (igual que world.js: el quad se
 		// emite como 2 triángulos (0,1,2),(0,2,3) con 6 vértices sin índice).
 		const verts = [];
@@ -697,6 +717,7 @@ export function buildChunkGeometryData({
 				target === 0 ? AO_VALUES[(gridAO[cv * W + cu] >> (c * 3)) & 0x7] : 1;
 			const v = baseV * ao;
 			const [uu, vv] = face.uvs[c];
+			mcUvRepeat.push([uu * repeatU, vv * repeatV]);
 			verts.push({
 				x: wx,
 				y: wy,
@@ -716,6 +737,12 @@ export function buildChunkGeometryData({
 				buf.norm.write(face.dir[0], face.dir[1], face.dir[2]);
 				buf.uv.write(p.u, p.v);
 				buf.col.write(p.c, p.c, p.c);
+				if (buf.mcTileOrigin) {
+					const repeat = mcUvRepeat[idx];
+					buf.mcTileOrigin.write(mcTileOrigin[0], mcTileOrigin[1]);
+					buf.mcTileScale.write(mcTileScale[0], mcTileScale[1]);
+					buf.mcUvRepeat.write(repeat[0], repeat[1]);
+				}
 			}
 		}
 	};
@@ -796,7 +823,10 @@ export function buildChunkGeometryData({
 						gridAO[v * W + u] = aoBits; // cache para emitQuad
 					}
 					const key =
-						target | (tileIdx << 2) | (lightBucket << 8) | (aoBits << 16);
+						target |
+						(tileIdx << 2) |
+						(lightBucket << 10) |
+						(aoBits << 18);
 					grid[v * W + u] = key + 1;
 				}
 			}
@@ -822,15 +852,21 @@ export function buildChunkGeometryData({
 		}
 	}
 
-	const finalize = (b) =>
-		b.pos.length
-			? {
-					pos: b.pos.toTypedArray(),
-					norm: b.norm.toTypedArray(),
-					uv: b.uv.toTypedArray(),
-					col: b.col.toTypedArray()
-				}
-			: null;
+	const finalize = (b) => {
+		if (!b.pos.length) return null;
+		const out = {
+			pos: b.pos.toTypedArray(),
+			norm: b.norm.toTypedArray(),
+			uv: b.uv.toTypedArray(),
+			col: b.col.toTypedArray()
+		};
+		if (b.mcTileOrigin) {
+			out.mcTileOrigin = b.mcTileOrigin.toTypedArray();
+			out.mcTileScale = b.mcTileScale.toTypedArray();
+			out.mcUvRepeat = b.mcUvRepeat.toTypedArray();
+		}
+		return out;
+	};
 	// Fase 19.6 (C2): las plantas llevan además el atributo `wind` (vec2:
 	// fase + altura normalizada) que el shader de viento consume.
 	const finalizePlant = (b) =>

@@ -107,6 +107,42 @@ function idxLocal(x, wy, z) {
 	r.check("A3 no hay deepslate en Y≥0", encima === 0, `${encima} bloques`);
 }
 
+{
+	// A3 estricto sobre terreno original (sin estructuras sobrepuestas): ninguna
+	// piedra ordinaria en Y<0; menas, bedrock, deepslate, agua, arena, grava,
+	// piedra pulida y vegetación no se convierten indiscriminadamente.
+	const structures = require("../server/structures.js");
+	const hooks = ["structureAt", "wellAt", "pyramidAt", "trialAt", "mineshaftAt"];
+	const originales = Object.fromEntries(hooks.map((name) => [name, structures[name]]));
+	const cx = RADIUS + 1;
+	const cz = RADIUS + 1;
+	const key = `${cx},${cz}`;
+	let piedraBajoCero = 0;
+	try {
+		structures.structureAt = () => null;
+		structures.wellAt = () => null;
+		structures.pyramidAt = () => null;
+		structures.trialAt = () => null;
+		structures.mineshaftAt = () => false;
+		state.chunks.delete(key);
+		const data = world.generateChunk(cx, cz);
+		for (let x = 0; x < CHUNK_SIZE; x++) {
+			for (let z = 0; z < CHUNK_SIZE; z++) {
+				for (let wy = WORLD_MIN_Y; wy < 0; wy++) {
+					if (data[idxLocal(x, wy, z)] === B.STONE) piedraBajoCero++;
+				}
+			}
+		}
+	} finally {
+		for (const name of hooks) structures[name] = originales[name];
+	}
+	r.check(
+		"A3 toda B.STONE original bajo Y=0 se genera como DEEPSLATE",
+		piedraBajoCero === 0,
+		`${piedraBajoCero} bloques`
+	);
+}
+
 // ------------------------------------------------------------
 // A4/A5 — raw ores y cobre
 // ------------------------------------------------------------
@@ -491,6 +527,153 @@ stubHeight(() => {
 		"G1 el otro usuario no se ve afectado (aislamiento)",
 		Bq.hit(t0 + 1600) === false && Bq.hit(t0 + 1700) === false
 	);
+}
+
+// ------------------------------------------------------------
+// A3 minería: deepslate duro, con pico de piedra+, drop/XP condicionales.
+// ------------------------------------------------------------
+{
+	const mining = require("../server/mining.js");
+	const playerHelpers = require("../server/players.js");
+	const {
+		canHarvest,
+		miningSpeed,
+		breakSeconds,
+		BLOCK_HARDNESS,
+		TOOL_TIER_SPEED
+	} = constants;
+
+	r.check("A3 mining DEEPSLATE dureza 3.0", BLOCK_HARDNESS[B.DEEPSLATE] === 3.0);
+	r.check(
+		"A3 mining canHarvest no regresiona bloques restantes",
+		canHarvest(0, B.DIRT) === true &&
+			canHarvest(0, B.OAK_LOG) === true &&
+			canHarvest(0, B.COAL_ORE) === false &&
+			canHarvest(I.STONE_PICKAXE, B.COAL_ORE) === true &&
+			canHarvest(I.WOODEN_PICKAXE, B.DIAMOND_ORE) === false &&
+			canHarvest(0, B.GLASS) === false
+	);
+	r.check(
+		"A3 mining canHarvest herramienta correcta + tier",
+		canHarvest(0, B.DEEPSLATE) === false &&
+			canHarvest(I.WOODEN_PICKAXE, B.DEEPSLATE) === false &&
+			canHarvest(I.STONE_PICKAXE, B.DEEPSLATE) === true &&
+			canHarvest(I.IRON_PICKAXE, B.DEEPSLATE) === true &&
+			canHarvest(I.DIAMOND_PICKAXE, B.DEEPSLATE) === true
+	);
+	r.check(
+		"A3 mining canHarvest rechaza espada/pala/hacha",
+		canHarvest(I.WOODEN_SWORD, B.DEEPSLATE) === false &&
+			canHarvest(I.WOODEN_SHOVEL, B.DEEPSLATE) === false &&
+			canHarvest(I.WOODEN_AXE, B.DEEPSLATE) === false &&
+			canHarvest(I.STONE_SWORD, B.DEEPSLATE) === false &&
+			canHarvest(I.STONE_SHOVEL, B.DEEPSLATE) === false &&
+			canHarvest(I.STONE_AXE, B.DEEPSLATE) === false
+	);
+	for (const tool of [I.STONE_PICKAXE, I.IRON_PICKAXE, I.DIAMOND_PICKAXE]) {
+		const name = Object.keys(I).find((k) => I[k] === tool) || String(tool);
+		r.check(
+			`A3 mining velocidad correcta ${name}`,
+			miningSpeed(tool, B.DEEPSLATE) === miningSpeed(tool, B.STONE) &&
+				miningSpeed(tool, B.DEEPSLATE) === TOOL_TIER_SPEED[tool]
+		);
+	}
+	r.check(
+		"A3 mining herramienta incorrecta no acelera",
+		[0, I.WOODEN_SWORD, I.WOODEN_SHOVEL, I.WOODEN_AXE].every(
+			(tool) => miningSpeed(tool, B.DEEPSLATE) === 1
+		)
+	);
+	r.check(
+		"A3 mining pico insuficiente acelera sin cosechar",
+		miningSpeed(I.WOODEN_PICKAXE, B.DEEPSLATE) === TOOL_TIER_SPEED[I.WOODEN_PICKAXE] &&
+			Math.abs(breakSeconds(I.WOODEN_PICKAXE, B.DEEPSLATE) - 1.5) < 1e-9 &&
+			canHarvest(I.WOODEN_PICKAXE, B.DEEPSLATE) === false
+	);
+	r.check(
+		"A3 mining breakSeconds pico de piedra/hierro",
+		Math.abs(breakSeconds(I.STONE_PICKAXE, B.DEEPSLATE) - 0.75) < 1e-9 &&
+			Math.abs(breakSeconds(I.IRON_PICKAXE, B.DEEPSLATE) - 0.5) < 1e-9,
+		`${breakSeconds(I.STONE_PICKAXE, B.DEEPSLATE)}s`
+	);
+	r.check(
+		"A3 mining breakSeconds herramienta incorrecta",
+		breakSeconds(0, B.DEEPSLATE) === 3 &&
+			breakSeconds(I.WOODEN_SWORD, B.DEEPSLATE) === 3 &&
+			breakSeconds(I.WOODEN_SHOVEL, B.DEEPSLATE) === 3 &&
+			breakSeconds(I.WOODEN_AXE, B.DEEPSLATE) === 3
+	);
+
+	function minador() {
+		return {
+			id: "mining-fase22",
+			ws: { readyState: 1, send: () => {} },
+			x: 5.5,
+			y: 50,
+			z: 5.5,
+			inventory: new Array(36).fill(null),
+			selectedSlot: 0,
+			xp: 0,
+			level: 0
+		};
+	}
+	function correrSesion(tool) {
+		const p = minador();
+		p.inventory[0] = { id: tool, count: 1, durability: 131 };
+		const eventos = [];
+		world.setBlock(5, 50, 5, B.DEEPSLATE);
+		mining.startMining(p, 5, 50, 5, B.DEEPSLATE);
+		let resultado = null;
+		for (let i = 0; i < 200 && !resultado; i++)
+			resultado = mining.tickMining(
+				p,
+				20,
+				world,
+				playerHelpers,
+				(_pl, ev, data) => eventos.push({ ev, data })
+			);
+		return { p, resultado, eventos };
+	}
+
+	{
+		const { p, resultado, eventos } = correrSesion(I.STONE_PICKAXE);
+		r.check("A3 session pico de piedra completa", resultado === "done");
+		r.check("A3 session bloque roto", world.getBlock(5, 50, 5) === B.AIR);
+		r.check(
+			"A3 session + finishMining drop DEEPSLATE",
+			p.inventory.some((s) => s && s.id === B.DEEPSLATE)
+		);
+		r.check(
+			"A3 session XP intacta",
+			p.xp === 0 && p.level === 0,
+			`xp=${p.xp} level=${p.level}`
+		);
+		r.check(
+			"A3 session eventos de progreso",
+			eventos.some((e) => e.ev === "block_break_progress" && e.data.stage === 9)
+		);
+	}
+	{
+		const { p, resultado } = correrSesion(I.STONE_SHOVEL);
+		r.check("A3 session herramienta incorrecta completa lento", resultado === "done");
+		r.check("A3 session herramienta incorrecta bloque roto", world.getBlock(5, 50, 5) === B.AIR);
+		r.check(
+			"A3 session herramienta incorrecta sin drop/XP",
+			!p.inventory.some((s) => s && s.id === B.DEEPSLATE) && p.xp === 0,
+			JSON.stringify(p.inventory.filter(Boolean))
+		);
+	}
+	{
+		const p = minador();
+		p.inventory[0] = { id: I.WOODEN_PICKAXE, count: 1, durability: 59 };
+		world.setBlock(5, 50, 5, B.DEEPSLATE);
+		playerHelpers.finishMining(p, 5, 50, 5, B.DEEPSLATE);
+		r.check(
+			"A3 finishMining pico insuficiente sin drop/XP",
+			!p.inventory.some((s) => s && s.id === B.DEEPSLATE) && p.xp === 0
+		);
+	}
+	world.setBlock(5, 50, 5, B.AIR);
 }
 
 r.done();

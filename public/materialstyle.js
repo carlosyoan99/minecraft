@@ -14,6 +14,72 @@ import * as THREE from "three";
 
 let toon = false;
 
+// Repetición por tesela para quads greedy fusionados. La geometría conserva
+// una tesela base por quad; `mcUvRepeat` cuenta celdas por componente UV y el
+// shader repite dentro de la tesela con `fract`, nunca salta teselas atlas.
+const MC_TILE_VERTEX_PARS = `
+attribute vec2 mcTileOrigin;
+attribute vec2 mcTileScale;
+attribute vec2 mcUvRepeat;
+varying vec2 vMcTileOrigin;
+varying vec2 vMcTileScale;
+varying vec2 vMcUvRepeat;
+`;
+const MC_TILE_FRAGMENT_PARS = `
+varying vec2 vMcTileOrigin;
+varying vec2 vMcTileScale;
+varying vec2 vMcUvRepeat;
+`;
+const MC_TILE_VERTEX = `
+vMcTileOrigin = mcTileOrigin;
+vMcTileScale = mcTileScale;
+vMcUvRepeat = mcUvRepeat;
+`;
+const MC_TILE_MAP_FRAGMENT = `
+#ifdef USE_MAP
+
+	vec2 mcRepeatedUv = vMcTileOrigin + fract(vMcUvRepeat) * vMcTileScale;
+	vec2 mcSampleUv = ( mapTransform * vec3( mcRepeatedUv, 1.0 ) ).xy;
+	vec4 sampledDiffuseColor = texture2D( map, mcSampleUv );
+
+	#ifdef DECODE_VIDEO_TEXTURE
+
+		sampledDiffuseColor = vec4( mix( pow( sampledDiffuseColor.rgb * 0.9478672986 + vec3( 0.0521327014 ), vec3( 2.4 ) ), sampledDiffuseColor.rgb * 0.0773993808, vec3( lessThanEqual( sampledDiffuseColor.rgb, vec3( 0.04045 ) ) ) ), sampledDiffuseColor.w );
+
+	#endif
+
+	diffuseColor *= sampledDiffuseColor;
+
+#endif
+`;
+
+export function applyRepeatedTileShader(material) {
+	if (!material || material.userData?.mcRepeatedTile) return material;
+	const previous = material.onBeforeCompile;
+	material.userData = material.userData || {};
+	material.userData.mcRepeatedTile = true;
+	material.onBeforeCompile = function (shader, renderer) {
+		if (previous) previous.call(this, shader, renderer);
+		shader.vertexShader = shader.vertexShader
+			.replace(
+				"#include <uv_pars_vertex>",
+				`#include <uv_pars_vertex>\n${MC_TILE_VERTEX_PARS}`
+			)
+			.replace(
+				"#include <uv_vertex>",
+				`#include <uv_vertex>\n${MC_TILE_VERTEX}`
+			);
+		shader.fragmentShader = shader.fragmentShader
+			.replace(
+				"#include <uv_pars_fragment>",
+				`#include <uv_pars_fragment>\n${MC_TILE_FRAGMENT_PARS}`
+			)
+			.replace("#include <map_fragment>", MC_TILE_MAP_FRAGMENT);
+	};
+	material.needsUpdate = true;
+	return material;
+}
+
 export function isToon() {
 	return toon;
 }
@@ -48,6 +114,7 @@ function toonTwinOf(lambert) {
 		const params = {};
 		for (const k of STYLE_PARAMS) params[k] = lambert[k];
 		twin = new THREE.MeshToonMaterial(params);
+		if (lambert.userData?.mcRepeatedTile) applyRepeatedTileShader(twin);
 		// Herencia del emissive del material opaco (lava brilla).
 		if (lambert.emissive) twin.emissive.copy(lambert.emissive);
 		if (lambert.emissiveIntensity !== undefined)

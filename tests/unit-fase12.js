@@ -33,6 +33,7 @@ world.getBlock = () => B.AIR;
 world.isLake = () => false;
 world.setBlock = () => true;
 mobs.setSpawnSafeRadius(0);
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 
 let total = 0;
 let failed = 0;

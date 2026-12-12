@@ -165,9 +165,15 @@ function run(file) {
 	const out = `${r.stdout || ""}${r.stderr || ""}`;
 	const ok = r.status === 0;
 	if (!ok) failed++;
-	results.push({ file, ok, out });
+	results.push({
+		file,
+		ok,
+		out,
+		status: r.status,
+		signal: r.signal
+	});
 	console.log(
-		`${ok ? "✅" : "❌"} ${file}${ok ? "" : ` (exit ${r.status})`} — ${elapsedMs.toFixed(0)} ms`
+		`${ok ? "✅" : "❌"} ${file}${ok ? "" : ` (exit ${r.status ?? r.signal ?? "unknown"})`} — ${elapsedMs.toFixed(0)} ms`
 	);
 	try {
 		fs.writeFileSync(path.join(LAST_RUN_DIR, `${file}.log`), out);
@@ -249,7 +255,7 @@ function printSummary() {
 	console.error(`tests fallidos: ${bad.length}/${results.length}`);
 	for (const r of bad) {
 		const checks = failedChecksFrom(r.out);
-		console.error(`  ❌ ${r.file} (exit ${r.status})`);
+		console.error(`  ❌ ${r.file} (exit ${r.status ?? r.signal ?? "unknown"})`);
 		for (const c of checks) console.error(`       ✗ ${c}`);
 	}
 	console.error("Detalle completo por test en tests/last-run/<test>.log");

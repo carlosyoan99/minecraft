@@ -339,6 +339,29 @@ export function groupFromBuffers(buffers) {
 			3,
 			THREE.Float32BufferAttribute
 		);
+		if (buffers.terrain.mcTileOrigin) {
+			setOrReuseAttribute(
+				geo,
+				"mcTileOrigin",
+				buffers.terrain.mcTileOrigin,
+				2,
+				THREE.Float32BufferAttribute
+			);
+			setOrReuseAttribute(
+				geo,
+				"mcTileScale",
+				buffers.terrain.mcTileScale,
+				2,
+				THREE.Float32BufferAttribute
+			);
+			setOrReuseAttribute(
+				geo,
+				"mcUvRepeat",
+				buffers.terrain.mcUvRepeat,
+				2,
+				THREE.Float32BufferAttribute
+			);
+		}
 		// Fase 19.6 (B): worldMaterial devuelve el material activo del estilo
 		// (base lambert o su gemelo toon), para que los chunks construidos
 		// DESPUÉS de activar el toggle también usen toon. El swap en caliente
@@ -416,6 +439,29 @@ export function groupFromBuffers(buffers) {
 			3,
 			THREE.Float32BufferAttribute
 		);
+		if (buffers.lava.mcTileOrigin) {
+			setOrReuseAttribute(
+				geo,
+				"mcTileOrigin",
+				buffers.lava.mcTileOrigin,
+				2,
+				THREE.Float32BufferAttribute
+			);
+			setOrReuseAttribute(
+				geo,
+				"mcTileScale",
+				buffers.lava.mcTileScale,
+				2,
+				THREE.Float32BufferAttribute
+			);
+			setOrReuseAttribute(
+				geo,
+				"mcUvRepeat",
+				buffers.lava.mcUvRepeat,
+				2,
+				THREE.Float32BufferAttribute
+			);
+		}
 		const mesh = new THREE.Mesh(geo, worldMaterial(undefined, lavaMaterial));
 		mesh.renderOrder = 1; // tras el terreno opaco
 		mesh.userData.isTerrain = true;

@@ -16,6 +16,7 @@ const commands = require("../server/commands.js");
 const crafting = require("../server/crafting.js");
 
 world.setDiskLoader(() => null); // sin I/O de disco en los tests
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 
 let fails = 0;
 const failedChecks = [];

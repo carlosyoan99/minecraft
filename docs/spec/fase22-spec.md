@@ -366,7 +366,7 @@ acuíferos, Sniffer/Camello, mobs del Nether**. **Diferidos a la Fase 23**
    (`unit-fase22.js`)**, E2E/auditorías sin regresiones, verificación manual,
    Won't de la fase y diferidos documentados, docs y tracker al día.
 
-> **Tests que cubren esta fase (previstos):** `tests/unit-fase22.js`, `tests/audit-fase22.js`.
+> **Tests que cubren esta fase:** `tests/unit-fase22.js`, `tests/unit-fase22.3.js`, `tests/audit-fase22.3.js`.
 
 ---
 

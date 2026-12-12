@@ -55,7 +55,7 @@ graph LR
     classDef active fill:#e9c46a,stroke:#b98a00,color:#222;
     classDef planned fill:#6a6a6a,stroke:#444,color:#fff;
     class F0,F1,F2,F3,F4,F5,F6,F7,F8,F9,F9_5,F10,F11,F12,F13,F14,F15,F16,F17,F18,F19,F19_5,F19_6,F20,F21,F21_5,F21_6,F22 done;
-    class F22_1 active;
+    class F22_1 done;
     class F22_3 done;
     class F22_2 done;
     class F23,F24,F25,F26,F26_5,F27,F27_5,F28,F29 planned;
@@ -93,7 +93,7 @@ graph LR
 | 21.5 | [`fase21.5-spec.md`](docs/spec/fase21.5-spec.md) | F21 cerrada | ✅ **Cerrada y auditada (2026-08-20)** — la auditoría 2026-08-22 deriva sus fixes a la F21.6 |
 | 21.6 | [`fase21.6-spec.md`](docs/spec/fase21.6-spec.md) | F21.5 cerrada | ✅ **Cerrada (2026-08-22)** — fixes de la auditoría + paridad MC; la verificación en navegador queda cubierta por `unit-fase21.6.js` + CDP `audit-fase7` |
 | 22 | [`fase22-spec.md`](docs/spec/fase22-spec.md) | **F21.6 cerrada** | ✅ **Cerrada (2026-08-22)** — suite 64/64, E2E 7/7, `--audit` 8/8; A1 mantiene 128 (A6 no aplica) |
-| 22.1 | [`fase22.1-spec.md`](docs/spec/fase22.1-spec.md) | F22 cerrada | 🟠 **En curso** — tooling: CI bloqueante, Dependabot, `madge`/`knip`, `stats.js` tras toggle |
+| 22.1 | [`fase22.1-spec.md`](docs/spec/fase22.1-spec.md) | F22 cerrada | ✅ **Cerrada (2026-08-22)** — CI Actions bloqueante, Dependabot semanal, madge/knip informativos, stats.js + GPUStatsPanel+F3, addons three vendorizados |
 | 22.2 | [`fase22.2-spec.md`](docs/spec/fase22.2-spec.md) | F22 cerrada (**en paralelo con 22.1**, decisión del usuario 2026-08-23; antes exigía 22.1) | ✅ **Cerrada (2026-08-23)** — `// @ts-check` en **todos los 36 módulos server/** + public/constants, `@typedef` Player/World/Armor/RespawnPoint, lib es2022 |
 | 22.3 | [`fase22.3-spec.md`](docs/spec/fase22.3-spec.md) | F21.6 cerrada (**en paralelo con 22.1/22.2**, decisión del usuario 2026-08-23) | ✅ **Cerrada (2026-08-24)** — L1 linterna, B1 cabezas, S1 pase servidor 16 áreas, V1 perfilado, R1 residuos |
 | 23 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada | 📝 Prospectiva |

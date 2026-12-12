@@ -52,8 +52,8 @@ tocar código.
    `npm ci` → `node --check` → `npm run lint` → `npm run test:coverage`
    → `node tests/run.js --audit`. No fusionar a `main` sin CI verde.
    **Chequeo de tipos (F22.2):** `npm run typecheck` (`tsc --noEmit`)
-   es BLOQUEANTE en CI desde su cierre (los módulos de constantes, red
-   y guardado están cubiertos con `// @ts-check`).
+   es BLOQUEANTE en CI desde su cierre; hoy **32 de 36** módulos `server/*.js`
+   (más `public/constants.js` y `public/network.js`) llevan `// @ts-check`.
 4. **Nunca rompas lo que ya funciona.** Antes de refactorizar algo
    central (formato de chunk, protocolo WebSocket, formato de
    inventario), revisa qué otras partes del código dependen de

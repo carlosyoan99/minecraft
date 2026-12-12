@@ -4,7 +4,7 @@
 > original), entrevista con el usuario (2026-08-20) y revisión del
 > código actual.
 > Fecha: 2026-08-20 · Proyecto: clon de Minecraft.
-> Estado: **EN CURSO** (fase activa, primera del orden post-F25).
+> Estado: [PROSPECTIVA] (primera del orden post-F25 según planificación previa; ver TODO/DEPENDENCIAS).
 
 ## 0. Origen (de dónde sale cada tarea)
 

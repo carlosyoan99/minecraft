@@ -823,8 +823,8 @@ try {
 		check("bedrock en local 0 (−64)", d[0] === B.BEDROCK);
 		let fillOk = true;
 		for (let ly = 1; ly < -WORLD_MIN_Y; ly++)
-			if (d[ly * CHUNK_SIZE * CHUNK_SIZE] !== B.STONE) fillOk = false;
-		check("el fondo nuevo (local 1..63) se rellena con piedra", fillOk);
+			if (d[ly * CHUNK_SIZE * CHUNK_SIZE] !== B.DEEPSLATE) fillOk = false;
+		check("el fondo nuevo (local 1..63) se rellena con deepslate (F22 A3)", fillOk);
 	}
 
 	// --- 9b) Round-trip v6: escribir y releer un chunk fresco ---

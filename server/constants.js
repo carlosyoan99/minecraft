@@ -1163,6 +1163,7 @@ const CATEGORY_TOOL = {
 };
 const BLOCK_CATEGORY = {
 	[B.STONE]: "stone",
+	[B.DEEPSLATE]: "stone",
 	[B.COBBLESTONE]: "stone",
 	[B.MOSSY_COBBLESTONE]: "stone",
 	// Fase 21.5 (B1): las piedras pulidas se minan con pico (categoría stone)
@@ -1669,8 +1670,10 @@ const ORE_DROP = {
 };
 // Fase 14 (Bloque B): nivel de pico mínimo necesario por mineral (paridad MC
 // simplificada): hierro/oro → pico de piedra, redstone/diamante/esmeralda →
-// pico de hierro. El carbón vale con cualquier pico.
+// pico de hierro. El carbón vale con cualquier pico. F22 A3 reutiliza esta
+// tabla para exigir pico de piedra+ en deepslate.
 const ORE_TIER = {
+	[B.DEEPSLATE]: 2,
 	[B.COAL_ORE]: 1,
 	[B.IRON_ORE]: 2,
 	[B.GOLD_ORE]: 2,

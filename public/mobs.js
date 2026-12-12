@@ -313,7 +313,7 @@ export function updateRemotePlayer(id, x, y, z, yaw) {
 		else resetMobWalk(mesh);
 		mesh.userData.lastPos = { x, y, z };
 		mesh.position.set(x, y, z);
-		mesh.rotation.y = yaw;
+		mesh.rotation.y = yaw + Math.PI;
 	}
 }
 

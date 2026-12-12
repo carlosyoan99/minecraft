@@ -14,6 +14,7 @@ const playerHelpers = require("../server/players.js");
 const { I, ARMOR_SLOTS, xpToNext } = require("../server/constants.js");
 
 world.setDiskLoader(() => null); // sin I/O de disco en los tests
+require("../server/constants.js").setWorldSeed("test", "Test", "survival");
 
 let fails = 0;
 const failedChecks = [];

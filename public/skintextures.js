@@ -30,6 +30,8 @@ export function getSkinAtlas(skinId) {
 		ctx.restore();
 	});
 	const texture = new THREE.CanvasTexture(canvas);
+	texture.colorSpace = THREE.SRGBColorSpace;
+	texture.generateMipmaps = false;
 	// Pixel-art: sin suavizado al escalar la textura en el GPU.
 	texture.magFilter = THREE.NearestFilter;
 	texture.minFilter = THREE.NearestFilter;
