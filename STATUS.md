@@ -6,7 +6,7 @@
 > Este archivo se actualiza al **abrir**, **cerrar** o **cambiar de rumbo**
 > una fase (no es un log histórico: es un panel de control).
 
-**Última actualización:** 2026-08-24
+**Última actualización:** 2026-12-12
 
 ---
 
@@ -14,11 +14,11 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Ninguna EN CURSO** — las subfases 22.x están cerradas. Siguiente a abrir: **23 — Diferidos de la F22** ([spec borrador](docs/spec/fase23-spec.md), prerrequisito F22 ✅) |
+| **Fase** | **23 — Diferidos de la F22** ([spec](docs/spec/fase23-spec.md)) |
 | **Prerrequisito** | F22 + 22.1 + 22.2 + 22.3 cerradas ✅ |
-| **Trabajo en curso** | — |
+| **Trabajo en curso** | Apertura de F23 (rama `fase23-diferidos-f22`). Definir alcance concreto de A1–A5 y B1 según la spec; preparar `unit-fase23.js`/`audit-fase23.js` previstos. |
 | **Bloqueantes** | Ninguno |
-| **Próximo paso** | Abrir F23 desde su spec borrador |
+| **Próximo paso** | Revisar `docs/spec/fase23-spec.md` y `TODO.md` (Fase 23) para priorizar primer bloque (A1 Lush Caves recomendado) y cerrar decisiones abiertas de diseño. |
 
 > **Subfases 22.x cerradas (2026-08-23/24)**
 > - **22.1 — Tooling**: CI bloqueante, Dependabot, madge/knip, stats.js+F3 GPU.

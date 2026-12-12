@@ -1,14 +1,13 @@
 # Fase 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza (Spec)
 
-> **Estado:** `[PROSPECTIVA]`
+> **Estado:** `[EN CURSO]`
 
 > Documento creado a partir de: `docs/Notas del usuario.md` (sección
 > "Actualizaciones Minecraft 1.17 → 1.21", diferidos) y la entrevista
 > 2026-08-15 (numeración acordada: **F23 = diferidos de la F22**; F24 =
 > Nether Update; F25 = End Update).
 > Fecha: 2026-08-15 · Proyecto: clon de Minecraft.
-> Estado: **prospectiva (sin implementar)** — prerrequisito: **Fase 22
-> cerrada**.
+> Abierta: **2026-12-12** (rama `fase23-diferidos-f22`). Prerrequisito: **Fase 22 cerrada** ✅.
 
 ## 0. Origen (de dónde sale cada tarea)
 

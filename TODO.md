@@ -1365,7 +1365,7 @@
 ## Fase 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza (Spec)
 
 > Especificación (la verdad de la fase): [`docs/spec/fase23-spec.md`](docs/spec/fase23-spec.md)
-> **Prospectiva (sin implementar)** — prerrequisito: Fase 22 cerrada.
+> **EN CURSO** (abierta 2026-12-12, rama `fase23-diferidos-f22`) — prerrequisito: Fase 22 cerrada ✅.
 > Creada desde el plan 1.17→1.21 (diferidos) + entrevista 2026-08-15
 > (numeración: **F23 = diferidos de la F22**; F24 = Nether; F25 = End).
 
