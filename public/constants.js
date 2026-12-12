@@ -805,6 +805,9 @@ export const AMETHYST_CLUSTER = 195;
 // Fase 22 (C1): Deep Dark — sculk y vena de sculk (Y < −40).
 export const SCULK = 196;
 export const SCULK_VEIN = 197;
+// Fase 23 (A4): bloques decorativos subterráneos.
+export const TUFF = 198;
+export const CALCITE = 199;
 export const MUSIC_DISC_CAT = 275;
 export const MUSIC_DISC_13 = 276;
 // Fase 22 (A4): minerales en bruto — se funden en el horno.

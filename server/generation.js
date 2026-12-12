@@ -234,6 +234,14 @@ function polishedStoneAt(wx, y, wz) {
 	if (roll > 0.88) return B.ANDESITE;
 	return null;
 }
+// Fase 23 (A4): tuff y calcita en bolsas subterráneas (deterministas).
+function tuffCalciteAt(wx, y, wz) {
+	if (y > 16 || y < -32) return null;
+	const roll = (noise.noise2D_ore(wx * 0.18 + y * 6.1, wz * 0.18 - 31.7) + 1) / 2;
+	if (roll > 0.93) return B.TUFF;
+	if (roll > 0.90) return B.CALCITE;
+	return null;
+}
 
 function generateChunk(cx, cz) {
 	const key = `${cx},${cz}`;
@@ -455,6 +463,11 @@ function generateChunk(cx, cz) {
 								// (más común que el oro, menos que el hierro).
 								else if (y >= 0 && y <= 16 && roll > 0.92) block = B.COPPER_ORE;
 								else if (y > -42 && y < 42 && roll > 0.86) block = B.COAL_ORE;
+							}
+							// Fase 23 (A4): tuff/calcita pueden reemplazar piedra/deepslate base.
+							if (block === B.STONE || block === B.DEEPSLATE) {
+								const tc = tuffCalciteAt(wx, y, wz);
+								if (tc) block = tc;
 							}
 						}
 					}

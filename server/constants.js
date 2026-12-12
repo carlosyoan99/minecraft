@@ -493,7 +493,12 @@ const B = {
 	// SIN Warden/shrikers/ciudad antigua ni crecimiento propio (Won't).
 	// ============================================================
 	SCULK: 196,
-	SCULK_VEIN: 197
+	SCULK_VEIN: 197,
+	// ============================================================
+	// Fase 23 (A4): bloques decorativos subterráneos (1.21).
+	// ============================================================
+	TUFF: 198,
+	CALCITE: 199
 };
 
 // Fase 21.5 (C4): 16 camas de colores + la cama base (24) comparten
@@ -1038,6 +1043,9 @@ const BLOCK_HARDNESS = {
 	// Fase 22 (C1): sculk — blando como MC (0.6 a mano); la vena aún menos.
 	[B.SCULK]: 0.6,
 	[B.SCULK_VEIN]: 0.2,
+	// Fase 23 (A4): tuff y calcita — decorativos subterráneos.
+	[B.TUFF]: 1.5,
+	[B.CALCITE]: 0.75,
 	// Fase 13 (L2/L3): durezas estilo MC — puertas 3 (madera) / 5 (hierro),
 	// escaleras 2 (madera) / 2 (piedra), losas 2, vallas 2, portón 2.
 	[B.OAK_DOOR]: 3.0,
@@ -1261,7 +1269,10 @@ const BLOCK_CATEGORY = {
 	// Fase 22 (C1): sculk suena húmedo/esponjoso — material dirt (el más
 	// cercano del mapa actual); la vena igual.
 	[B.SCULK]: "dirt",
-	[B.SCULK_VEIN]: "dirt"
+	[B.SCULK_VEIN]: "dirt",
+	// Fase 23 (A4): tuff y calcita — roca, requieren pico.
+	[B.TUFF]: "stone",
+	[B.CALCITE]: "stone"
 };
 const toolCategoryOf = (id) =>
 	isPickaxe(id)
