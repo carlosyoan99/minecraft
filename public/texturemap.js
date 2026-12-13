@@ -205,8 +205,8 @@ const BLOCK_TEX = {
 	198: { all: 183 },
 	199: { all: 195 },
 	// Fase 23 (A1): Lush Caves
-	200: { all: 40 },
-	201: { all: 42 }
+	200: { all: 177 },
+	201: { all: 54 }
 };
 
 // Devuelve el índice de tesela para un bloque y una cara.
