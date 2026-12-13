@@ -1170,6 +1170,17 @@ function drawTuffBricks(ctx, rng) {
 	rect(ctx, 4, 4, 1, 8, "#a49c94");
 	speckle(ctx, rng, "#c4bcb4", 0.06);
 }
+// Fase 23 (A4): calcita — bloque decorativo.
+function drawCalciteTile(ctx, rng) {
+	fill(ctx, "#e8e5dc");
+	speckle(ctx, rng, "#d6d2c8", 0.18);
+	speckle(ctx, rng, "#f0ede4", 0.08);
+	rect(ctx, 1, 2, 4, 3, "#f2efe6");
+	rect(ctx, 10, 5, 4, 4, "#f2efe6");
+	rect(ctx, 5, 10, 5, 4, "#ebe8df");
+	rect(ctx, 0, 0, 16, 1, "#d0ccc2");
+	rect(ctx, 0, 15, 16, 1, "#d0ccc2");
+}
 // Fase 21.5 (D6): jukebox — bloque de madera oscura con ranura de disco.
 function drawJukebox(ctx, _rng) {
 	fill(ctx, "#6b4c2a");
@@ -1515,7 +1526,8 @@ const TILES = [
 	drawSculkVeinTile, // 192 vena de sculk
 	// Fase 22 (B1): amatista.
 	drawAmethystBlockTile, // 193 bloque de amatista
-	drawAmethystClusterTile // 194 cluster de amatista (cross)
+	drawAmethystClusterTile, // 194 cluster de amatista (cross)
+	drawCalciteTile // 195 calcita (Fase 23 A4)
 ];
 
 // El mapa de teselas por bloque/cara (BLOCK_TEX) y los rectángulos UV viven en
