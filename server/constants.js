@@ -498,7 +498,12 @@ const B = {
 	// Fase 23 (A4): bloques decorativos subterráneos (1.21).
 	// ============================================================
 	TUFF: 198,
-	CALCITE: 199
+	CALCITE: 199,
+	// ============================================================
+	// Fase 23 (A1): Lush Caves
+	// ============================================================
+	MOSS_BLOCK: 200,
+	GLOW_BERRIES: 201
 };
 
 // Fase 21.5 (C4): 16 camas de colores + la cama base (24) comparten
@@ -1046,6 +1051,9 @@ const BLOCK_HARDNESS = {
 	// Fase 23 (A4): tuff y calcita — decorativos subterráneos.
 	[B.TUFF]: 1.5,
 	[B.CALCITE]: 0.75,
+	// Fase 23 (A1): Lush Caves
+	[B.MOSS_BLOCK]: 0.6,
+	[B.GLOW_BERRIES]: 0.1,
 	// Fase 13 (L2/L3): durezas estilo MC — puertas 3 (madera) / 5 (hierro),
 	// escaleras 2 (madera) / 2 (piedra), losas 2, vallas 2, portón 2.
 	[B.OAK_DOOR]: 3.0,
@@ -1272,7 +1280,10 @@ const BLOCK_CATEGORY = {
 	[B.SCULK_VEIN]: "dirt",
 	// Fase 23 (A4): tuff y calcita — roca, requieren pico.
 	[B.TUFF]: "stone",
-	[B.CALCITE]: "stone"
+	[B.CALCITE]: "stone",
+	// Fase 23 (A1): Lush Caves
+	[B.MOSS_BLOCK]: "dirt",
+	[B.GLOW_BERRIES]: null
 };
 const toolCategoryOf = (id) =>
 	isPickaxe(id)

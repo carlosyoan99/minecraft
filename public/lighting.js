@@ -20,28 +20,35 @@ export const LIGHT_RADIUS = 7; // alcance de una antorcha en bloques (nivel 14 M
 // Fase 22.3 (L1): la linterna es nivel 15 en MC (un paso más que la
 // antorcha) → un bloque más de alcance en este motor simplificado.
 export const LANTERN_LIGHT_RADIUS = 8;
+// Fase 23 (A1): bayas luminosas de Lush Caves (nivel similar a antorcha)
+export const GLOW_BERRY_LIGHT_RADIUS = 7;
 export const MAX_LIGHT_RADIUS = LANTERN_LIGHT_RADIUS; // margen de rebake/consultas
 export const LIGHT_ATTEN = 0.8; // atenuación por paso (como el light engine de MC)
 export const LIGHT_MIN = 0.03; // por debajo de esto se deja de propagar
 const AIR = 0,
 	WATER = 20,
 	TORCH = 23,
-	// Fase 21.5 (B2): la linterna emite luz como la antorcha y también la
-	// deja pasar (no bloquea la propagación de su propia luz ni la ajena).
-	LANTERN = 79;
+	LANTERN = 79,
+	// Fase 23 (A1): bayas luminosas emiten luz y dejan pasarla
+	GLOW_BERRIES = 201;
 
 // Fase 22.3 (L1): radio efectivo de una fuente. Las entradas del torchSet
 // son [wx, wy, wz, blockId] (el id llegó con la F22.3); las listas antiguas
 // de 3 elementos (tests) se tratan como antorchas.
 export function sourceRadius(t) {
-	return t[3] === LANTERN ? LANTERN_LIGHT_RADIUS : LIGHT_RADIUS;
+	if (t[3] === LANTERN) return LANTERN_LIGHT_RADIUS;
+	if (t[3] === GLOW_BERRIES) return GLOW_BERRY_LIGHT_RADIUS;
+	return LIGHT_RADIUS;
 }
 
-// ¿El bloque deja pasar la luz de antorcha? (aire, agua, antorcha y
-// linterna sí).
+// ¿El bloque deja pasar la luz de antorcha? (aire, agua, antorchas, linterna, bayas sí).
 export function isLightPassable(block) {
 	return (
-		block === AIR || block === WATER || block === TORCH || block === LANTERN
+		block === AIR ||
+		block === WATER ||
+		block === TORCH ||
+		block === LANTERN ||
+		block === GLOW_BERRIES
 	);
 }
 

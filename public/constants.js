@@ -195,12 +195,11 @@ export const BLOCK_COLORS = {
 	179: 0x7a9a6a, // pale moss block
 	180: 0x6a8a5a, // pale moss
 	181: 0x5a5a6a, // heavy core
-	// Fase 21.5 (D4): familia de cobre (naranja cobrizo) y tuff (gris)
+	// Fase 21.5 (D4): familia de cobre
 	182: 0xea7a5a, // bloque de cobre
 	183: 0xea7a5a, // escaleras de cobre
 	184: 0xea7a5a, // losa de cobre
 	185: 0xc95a3a, // puerta de cobre (tono más oscuro, metálico)
-	186: 0x8f8f8f, // tuff
 	187: 0xa8a8a8, // tuff pulido
 	188: 0xb8b0a8, // ladrillos de tuff
 	// Fase 21.5 (D6): jukebox (marrón oscuro, como cofre), pintura (marco
@@ -217,7 +216,13 @@ export const BLOCK_COLORS = {
 	195: 0xc77dff,
 	// Fase 22 (C1): sculk (verde azulado muy oscuro) y vena (más clara).
 	196: 0x0d2b2b,
-	197: 0x1a4a44
+	197: 0x1a4a44,
+	// Fase 23 (A4): tuff (gris volcánico) y calcita (blanco/gris claro)
+	198: 0x8f8f8f,
+	199: 0xe8e8e0,
+	// Fase 23 (A1): Lush Caves
+	200: 0x5a8a3a,
+	201: 0xd8a040
 };
 export const BLOCK_NAMES = {
 	1: "Tierra",
@@ -390,7 +395,13 @@ export const BLOCK_NAMES = {
 	195: "Cluster de amatista",
 	// Fase 22 (C1): Deep Dark.
 	196: "Sculk",
-	197: "Vena de sculk"
+	197: "Vena de sculk",
+	// Fase 23 (A4): tuff y calcita
+	198: "Toba",
+	199: "Calcita",
+	// Fase 23 (A1): Lush Caves
+	200: "Bloque de musgo",
+	201: "Bayas luminosas"
 };
 export const WATER = 20;
 export const SAND = 6; // Fase 10: paridad con server/constants.js (contexto musical por bioma)
@@ -688,13 +699,17 @@ export const PLACEABLE_BLOCKS = new Set([
 	// Fase 21.5 (D1/D3/F1/F3): bóveda, núcleo pesado y Pale Garden.
 	174, 175, 176, 177, 178, 179, 180, 181,
 	// Fase 21.5 (D4): familia de cobre y tuff (1.21)
-	182, 183, 184, 185, 186, 187, 188
+	182, 183, 184, 185, 187, 188,
+	// Fase 23 (A4): tuff y calcita
+	198, 199,
+	// Fase 23 (A1): Lush Caves
+	200
 ]);
 // Bloques NO sólidos que se rompen al instante (plantas y cultivos, Fase 9).
 // Fase 21.5 (B3): bambú (planta alta) y andamio (no sólido, escalable).
 // Fase 21.5 (B5): coral y algas bajo el agua (cross-quad).
 export const NON_SOLID_PLANTS = new Set([
-	27, 33, 34, 35, 43, 80, 82, 86, 87, 88, 92, 93, 94, 95, 96, 97, 98, 180
+	27, 33, 34, 35, 43, 80, 82, 86, 87, 88, 92, 93, 94, 95, 96, 97, 98, 180, 201
 ]); // 27/33/34/35/43 = flores/hierba/lianas (Fase 9/11); 180 = musgo pálido (F1)
 // Armadura equipable (Fase 7): clic derecho con la pieza en mano la equipa.
 // No se apilan (cada pieza con su durabilidad, como las herramientas).
@@ -808,6 +823,9 @@ export const SCULK_VEIN = 197;
 // Fase 23 (A4): bloques decorativos subterráneos.
 export const TUFF = 198;
 export const CALCITE = 199;
+// Fase 23 (A1): Lush Caves
+export const MOSS_BLOCK = 200;
+export const GLOW_BERRIES = 201;
 export const MUSIC_DISC_CAT = 275;
 export const MUSIC_DISC_13 = 276;
 // Fase 22 (A4): minerales en bruto — se funden en el horno.

@@ -7,6 +7,7 @@
 // ============================================================
 import {
 	CHUNK_SIZE,
+	GLOW_BERRIES,
 	LANTERN,
 	TORCH,
 	WORLD_HEIGHT,
@@ -118,13 +119,11 @@ export function setClientBlock(wx, wy, wz, block) {
 	const prev = chunk[cIdx(x, wyL, z)];
 	chunk[cIdx(x, wyL, z)] = block;
 	const torchKey = `${wx},${wy},${wz}`;
-	if (prev === TORCH || prev === LANTERN) {
+	if (prev === TORCH || prev === LANTERN || prev === GLOW_BERRIES) {
 		torchSet.delete(torchKey);
-		removeTorch(wx, wy, wz); // Fase 20 B4 (P7): índice espacial
+		removeTorch(wx, wy, wz);
 	}
-	if (block === TORCH || block === LANTERN) {
-		// Fase 22.3 (L1): la entrada lleva el id del bloque (4º elemento) para
-		// que lighting.js aplique su radio por fuente (antorcha 7, linterna 8).
+	if (block === TORCH || block === LANTERN || block === GLOW_BERRIES) {
 		torchSet.set(torchKey, [wx, wy, wz, block]);
 		addTorch(wx, wy, wz);
 	}
@@ -148,17 +147,15 @@ export function storeChunkData(key, arr) {
 	chunkStore.set(key, data);
 	const [cx, cz] = key.split(",").map(Number); // Registrar las antorchas/linternas del chunk (puede venir con un mundo guardado).
 	for (let i = 0; i < data.length; i++) {
-		if (data[i] === TORCH || data[i] === LANTERN) {
+		if (data[i] === TORCH || data[i] === LANTERN || data[i] === GLOW_BERRIES) {
 			const lx = i % CHUNK_SIZE;
 			const lz = Math.floor(i / CHUNK_SIZE) % CHUNK_SIZE;
 			const ly = Math.floor(i / (CHUNK_SIZE * CHUNK_SIZE));
-			// Fase 15 (D5): el índice local es Y de mundo − WORLD_MIN_Y.
 			const wy = ly + WORLD_MIN_Y;
 			const wx = cx * CHUNK_SIZE + lx,
 				wz = cz * CHUNK_SIZE + lz;
-			// Fase 22.3 (L1): entrada con id de bloque (radio por fuente).
 			torchSet.set(`${wx},${wy},${wz}`, [wx, wy, wz, data[i]]);
-			addTorch(wx, wy, wz); // Fase 20 B4 (P7): índice espacial
+			addTorch(wx, wy, wz);
 		}
 	}
 	return data;

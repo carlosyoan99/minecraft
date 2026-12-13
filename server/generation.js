@@ -136,6 +136,14 @@ function isCaveBlock(wx, wy, wz, nearSurface) {
 	);
 }
 
+// Fase 23 (A1): Lush Caves — regiones decoradas en cuevas profundas
+const LUSH_CAVE_MAX_Y = -10;
+function isLushCave(wx, wz) {
+	if (biomes.getBiome(wx, wz) === "ocean" || biomes.getBiome(wx, wz) === "deep_ocean") return false;
+	const n = (noise.noise2D_ore(wx * 0.04 + 555, wz * 0.04 - 333) + 1) / 2;
+	return n > 0.72;
+}
+
 // Umbral para abrir el bloque de superficie: solo un pico de ruido fuerte
 // excava la boca (≈0.5-1% de columnas) → entradas de cueva escasas y visibles
 // hacia el exterior. La conexión real exige además la capa inferior excavada
@@ -493,6 +501,26 @@ function generateChunk(cx, cz) {
 					block = mouth ? B.AIR : surfaceBlock;
 				}
 				data[core.idx(x, y - WORLD_MIN_Y, z)] = block;
+			}
+
+			// Fase 23 (A1): decoración de Lush Caves
+			if (isLushCave(wx, wz) && !waterCol) {
+				for (let y = WORLD_MIN_Y + 1; y <= WORLD_MAX_Y - 1; y++) {
+					const idx = core.idx(x, core.toLocal(y), z);
+					if (data[idx] !== B.AIR) continue;
+					// piso con musgo
+					const idxBelow = core.idx(x, core.toLocal(y - 1), z);
+					const below = data[idxBelow];
+					if (below === B.STONE || below === B.DEEPSLATE || below === B.TUFF || below === B.CALCITE || below === B.GRANITE || below === B.DIORITE || below === B.ANDESITE || below === B.COBBLESTONE) {
+						if (rand() < 0.4) data[idxBelow] = B.MOSS_BLOCK;
+					}
+					// bayas colgando del techo
+					const idxAbove = core.idx(x, core.toLocal(y + 1), z);
+					const above = data[idxAbove];
+					if ((above === B.STONE || above === B.DEEPSLATE || above === B.TUFF || above === B.CALCITE || above === B.GRANITE || above === B.DIORITE || above === B.ANDESITE || above === B.COBBLESTONE || above === B.MOSS_BLOCK) && rand() < 0.05) {
+						if (data[idx] === B.AIR) data[idx] = B.GLOW_BERRIES;
+					}
+				}
 			}
 
 			// Pozos decorativos (Fase 7): charco de agua o lava que reemplaza al

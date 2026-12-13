@@ -16,7 +16,7 @@
 // ============================================================
 
 export const COLS = 8; // teselas por fila en el atlas
-export let TILE_COUNT = 186; // 186 teselas: 80 base + 3 lana + 48 camas + 8 blast/decorativos + 21.5
+export let TILE_COUNT = 196; // incluye tiles de F22 y F23 (A4)
 
 // textures.js fija el recuento real de teselas (TILES.length) al cargar.
 export function setTileCount(n) {
@@ -200,7 +200,13 @@ const BLOCK_TEX = {
 	195: { all: 194 }, // cluster de amatista (cross)
 	// Fase 22 (C1): sculk y vena de sculk (Deep Dark, Y < −40).
 	196: { all: 191 },
-	197: { all: 192 }
+	197: { all: 192 },
+	// Fase 23 (A4): tuff y calcita generadas
+	198: { all: 183 },
+	199: { all: 195 },
+	// Fase 23 (A1): Lush Caves
+	200: { all: 40 },
+	201: { all: 42 }
 };
 
 // Devuelve el índice de tesela para un bloque y una cara.
