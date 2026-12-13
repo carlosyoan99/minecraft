@@ -143,7 +143,9 @@ const MOB_HEALTH = {
 	chicken: 4,
 	sheep: 8,
 	bogged: 16,
-	breeze: 30
+	breeze: 30,
+	axolotl: 14,
+	goat: 10
 };
 // Notas del usuario: duración del aggro de los hostiles al ser golpeados
 // (~10s, como el aggro de Minecraft Java).
