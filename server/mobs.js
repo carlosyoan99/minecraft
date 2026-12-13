@@ -135,19 +135,15 @@ const MOB_HEALTH = {
 	creeper: 20,
 	skeleton: 20,
 	enderman: 40,
-	bee: 10, // Fase 9 (Bloque F): pasivo volador (versión simplificada)
-	// Fase 12 (Bloque A): mobs por bioma. El slime usa SLIME_HEALTH por tamaño
-	// (16/4/1); el valor base es el del grande y splitSlime re-ajusta la salud.
+	bee: 10,
 	slime: 16,
 	ocelot: 10,
 	cat: 10,
 	drowned: 20,
-	// Auditoría 2026-08-09 (§3.8): salud de pasivos según MC Java — pollo 4,
-	// oveja 8 (antes caían al default 10; no lo fijaban los tests).
 	chicken: 4,
 	sheep: 8,
-	// Fase 21.5 (D2): Bogged — 16 HP como MC (el esqueleto común tiene 20).
-	bogged: 16
+	bogged: 16,
+	breeze: 30
 };
 // Notas del usuario: duración del aggro de los hostiles al ser golpeados
 // (~10s, como el aggro de Minecraft Java).

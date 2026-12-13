@@ -1939,7 +1939,8 @@ const MOB_COLORS = {
 	bogged: 0x8f9a6a,
 	// Fase 22 (D1): rana — verde oliva oscuro (MOB_TEXTURES cliente pinta su
 	// modelo procedural; MOB_COLORS es el fallback planar).
-	frog: 0x5a7a2a
+	frog: 0x5a7a2a,
+	breeze: 0xb0e0e6
 };
 const HOSTILE = new Set([
 	"zombie",
@@ -1948,14 +1949,11 @@ const HOSTILE = new Set([
 	"enderman",
 	"spider",
 	"wolf",
-	// Fase 12 (Bloque A): slime (pantano) y ahogado (océanos/ríos) atacan al
-	// jugador; el ocelote y el gato son pasivos (no van en HOSTILE).
 	"slime",
 	"drowned",
-	// Fase 21.5 (F2): creaking — hostil del pale garden.
 	"creaking",
-	// Fase 21.5 (D2): bogged — esqueleto de pantano (hostil, como en MC).
-	"bogged"
+	"bogged",
+	"breeze"
 ]);
 // Mobs que se queman con el sol de día (Fase 6: IA hostil más fiel): solo
 // los no-muertos clásicos arden al exponerse a la luz del día sin techo
