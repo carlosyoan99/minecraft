@@ -263,6 +263,21 @@ function tickBreeze(mob, isNight, nearest, dist) {
 	}
 }
 
+// Fase 23 (A5): ajolote (acuático, pasivo) y cabra (embiste)
+function tickAxolotl(mob, isNight, nearest, dist) {
+	tickPassive(mob, isNight);
+}
+function tickGoat(mob, isNight, nearest, dist) {
+	if (nearest && (dist < 16 || mob.isAggroed())) {
+		mob.state = "chase";
+		mob.chase(nearest, 0.06);
+		if (dist < 2.0) mob.attack(nearest, 2, 1200);
+	} else {
+		mob.state = "idle";
+		mob.wander();
+	}
+}
+
 // ============================================================
 // ENDERMAN (neutral, Fase 21 C2): no agrede por proximidad ni de noche.
 // Es NEUTRO: solo se vuelve hostil si (a) un jugador LO MIRA (los ojos del
