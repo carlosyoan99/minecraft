@@ -1863,11 +1863,11 @@ function getAtlasUrl() {
 			}
 		}
 	});
-	// Cache-busting: el sufijo ?v=N fuerza al navegador a tratar cada
-	// regeneración del atlas como una imagen distinta (data:image URLs
-	// pueden ser cacheadas por el browser o por service workers). La
-	// versión se incrementa en reloadItemIcons() (hot-reload del atlas).
-	atlasUrl = canvas.toDataURL() + `?v=${atlasVersion}`;
+	// Fase 23 (cierre): SIN sufijo `?v=N`. Una data URL NO admite query
+	// string: el navegador tomaba "…==?v=3" como base64 inválido y NINGÚN
+	// icono cargaba (fallaba también el tinte de los trims). El atlas se
+	// identifica por su contenido, así que al regenerarlo cambia solo.
+	atlasUrl = canvas.toDataURL();
 	return atlasUrl;
 }
 
