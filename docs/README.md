@@ -57,7 +57,7 @@ en su spec de [`spec/`](spec/).
 | 22.1 — Tooling: CI, Dependabot, madge/knip, stats.js | [`fase22.1-spec.md`](spec/fase22.1-spec.md) | Prospectiva (conversación tooling 2026-08-22; descartada reescritura con Three nuevo) | ✅ **Cerrada (2026-08-22)** — CI Actions bloqueante, Dependabot semanal, madge/knip informativos, stats.js+GPUStatsPanel+F3, addons three vendorizados (BufferGeometryUtils, tween, Line2); suite 64/64, `node --check` limpio. Detalle: [`fase22.1-spec.md`](spec/fase22.1-spec.md) |
 | 22.2 — JSDoc + `tsc --noEmit`, sin build step | [`fase22.2-spec.md`](spec/fase22.2-spec.md) | Prospectiva (conversación TypeScript 2026-08-22; migración completa descartada) | 🟠 **En curso** (A-C completos, D informativo, E documentado) | typescript devDep + @types/node; `// @ts-check` en constants (server+client, limpios); `server/types.js` (@typedef Stack/ClientMessage/ServerMessage); typecheck informativo; prueba valor birchLogs documentada; net/save diferidos |
 | 22.3 — Correcciones, paridad de luz y verificación diferida | [`fase22.3-spec.md`](spec/fase22.3-spec.md) | Prospectiva — **borrador** (diferidos de la entrevista 2026-08-22 + residuos PERSISTE de la auditoría; era la antigua 22.1, renumerada al integrar el tooling) | 🟠 **En curso** (2026-08-23, en paralelo con 22.1/22.2 por decisión del usuario; prerrequisito duro F21.6 ✅ + F22 ✅) | **Linterna fiel a MC** (luz nivel 15, receta nuggets — sistema de luz), bug de **cabezas de mobs/jugadores con caras por todos los lados**, perfilado en vivo (`/locate`, `arrows_update`, hornos, hojas), pase interno de servidor restante (handlers WS nuevos, `projectiles.js`, `fishing.js`, campos nuevos de `save-players.js`, IA interna) y residuos heredados (CL-2 pausa en blur, reset en reconexión, opacidad de materiales de partículas) |
-| 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza | [`fase23-spec.md`](spec/fase23-spec.md) | Prospectiva (diferidos del plan 1.17→1.21 + entrevista 2026-08-15: numeración F23 = diferidos de F22) | 📝 **Prospectiva (sin implementar)** | Prerrequisito: F22 cerrada. **Lush Caves** (musgo, bayas luminosas con luz, azaleas), **Breeze simplificado** (proyectil que empuja, sin Trial Chambers), **Armor Trims** (10 tintes, sin NBT — campo `trim` retrocompatible o ítems por color), **Tuff/Caliza** (decorativos), **ajolote y cabra** (pasivos), y **altura 256 solo si la F22 no subió** y los tests lo confirman (`SCHEMA_VERSION` 7 + migración si sube, si no 6 intacto) |
+| 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza | [`fase23-spec.md`](spec/fase23-spec.md) | Prospectiva (diferidos del plan 1.17→1.21 + entrevista 2026-08-15: numeración F23 = diferidos de F22) | ✅ **Cerrada (2026-12-14)** — Lush Caves (`MOSS_BLOCK` 123, `GLOW_BERRIES` 124, `AZALEA` 125), Breeze con bola de viento, Armor Trims sin NBT (`trim`), Tuff/Caliza, ajolote/cabra; B1 altura 128. Suite 66/66, `audit-fase23` 17/17. Detalle: [`fase23-spec.md`](spec/fase23-spec.md) |
 | 24 — Nether Update (primera dimensión) | [`fase24-spec.md`](spec/fase24-spec.md) | Prospectiva (sección "Dimensiones: Nether y End" de las notas + entrevista 2026-08-15) | 📝 **Prospectiva (sin implementar)** | Prerrequisito: F23 cerrada. **Desbloquea el Won't "dimensiones"** (intacto hasta abrir la fase). Guardado **opción B** (`world/<semilla>/nether/`, sin migrar la raíz), posición por dimensión **sin subir `SCHEMA_VERSION`**, protocolo `enter_dimension`/`dimension_change` reusando `init`; Nether de **128 bloques** (piso/techo bedrock, cuevas masivas, lagos de lava) con **2 biomas** (Wastes, Soul Sand Valley), **~15 bloques** estáticos, **4 mobs** (zombified piglin, ghast, blaze, magma cube) + **fortaleza** con spawner de blaze; **portal = marco 4×5 que se activa al completarse** (sin mechero), teletransporte **8:1** con spawn seguro; Won't: trueque, hoglin/zoglin, crimsom/warped completos, cama que explota, techo del Nether, mechero, redstone |
 | 25 — End Update (segunda dimensión, sin dragón) | [`fase25-spec.md`](spec/fase25-spec.md) | Prospectiva (sección "Dimensiones" de las notas + entrevista 2026-08-15: **dragón descartado temporalmente**) | 📝 **Prospectiva (sin implementar)** | Prerrequisito: F24 cerrada (reusa la infraestructura de dimensiones). **End básico**: islas flotantes de end stone sobre vacío + isla principal con pilares de obsidiana decorativos (sin dragón ni cristales), **~6 bloques** (end stone, purpur, end rod con luz, chorus **estático**), **enderman** (ya existe, spawn en End) + **endermite** (nuevo), **portal de regreso** al overworld y persistencia `world/<semilla>/end/` + `positions.end`; `SCHEMA_VERSION` 6 intacto; Won't: dragón (descartado), ciudad del End/élitro, shulker con levitación, crecimiento de chorus |
 | 29 — Modos de juego y calidad de vida | [`fase29-spec.md`](spec/fase29-spec.md) | Prospectiva (borrador + entrevista 2026-08-20: orden F29→F26→F27→F28) | 📝 **Prospectiva (sin implementar)** | Prerrequisito: F25 cerrada. **Primera fase del post-F25** (orden: F29→F26→F27→F28). Branch: `fase29-qol`. **Modo espectador** (básico, sin vuelo libre), **aventura** (no romper bloques), **hardcore** (muerte → spectator). Ítems QoL: **mapa** (exploración simplificada, celdas de bioma), **brújula/reloj** (HUD), **libro y pluma** (50 páginas, persistencia), **marcadores** (`/mark`). Sin monturas ni rankings. Won't: autenticación |
@@ -74,6 +74,12 @@ en su spec de [`spec/`](spec/).
 | [`reporte-paridad.md`](reporte-paridad.md) | Comparativa 1:1 contra Minecraft Java por área (mecánicas, audio, menú, mundo/biomas, mobs, servidor, vida/hambre/XP, minería/crafteo, combate), bugs de paridad (B1-B12), lagunas priorizadas (L1-L5), optimizaciones (P1-P5), diseño de la migración POO y plan de validación |
 | [`auditoria-2026-08-09.md`](audits/auditoria-2026-08-09.md) | Auditoría técnica integral (errores, seguridad, rendimiento y paridad): hallazgos verificados en el código priorizados por gravedad (críticos → bajos), falsos positivos descartados y estado de corrección |
 | [`auditoria-2026-08-10.md`](audits/auditoria-2026-08-10.md) | Auditoría técnica integral (la más reciente, commit `da0b4c0`): línea base (sintaxis 110/110, unit 50/50, E2E y auditorías rojas por el mundo de 128 bloques) + cinco pases en paralelo (cliente CL-1..CL-4, servidor SV-1..SV-6, seguridad SEC-1..SEC-4, rendimiento REN-1..REN-3, paridad PAR-1..PAR-8) con hallazgos priorizados por gravedad y estado de corrección — base de la Fase 16 |
+| [`auditoria-2026-08-11.md`](audits/auditoria-2026-08-11.md) | Auditoría integral (commit `3dc581e`): base de la Fase 17/18 (skins, menú, refactor y paridad C-1..C-9). |
+| [`auditoria-2026-08-15.md`](audits/auditoria-2026-08-15.md) | Auditoría de seguridad/resiliencia/rendimiento/cliente (F19.5) con hallazgos H1/B1/M1-M5/P1-P7/CL/F1-F8; integrada en el cierre de F19.6. |
+| [`auditoria-2026-08-16.md`](audits/auditoria-2026-08-16.md) | Auditoría manual (commit `7b5b83f`): 2 hallazgos de documentación, resueltos en cierre F19.6. |
+| [`auditoria-2026-08-16-copilot.md`](audits/auditoria-2026-08-16-copilot.md) | Reconciliación de auditoría de GitHub Copilot (2026-08-16) contra árbol actual; pendientes reales planificados en F20. |
+| [`auditoria-2026-08-22.md`](audits/auditoria-2026-08-22.md) | Auditoría consolidada de cierre F21.5 (seguridad/servidor/cliente/paridad/rendimiento); fixes en F21.6, diferidos trazados a F22.3. |
+| [`auditoria-2026-12-14.md`](audits/auditoria-2026-12-14.md) | **Auditoría integral fase por fase + estado actual (esta auditoría).** Línea base verde (65/65 unit, typecheck OK, madge OK). Identifica desfaces doc, brecha vs Minecraft real y riesgos del WIP F23 (ID TUFF 186→198 sin migración, falta `unit-fase23.js`, test F21.5 modificado). |
 
 ## Documentación técnica
 
@@ -96,7 +102,7 @@ Documentación de arquitectura y mecánicas — **cómo funciona** cada pieza y
 | Documento | Descripción |
 | --- | --- |
 | [`Notas del usuario.md`](Notas%20del%20usuario.md) | Auditoría manual del usuario: bugs, nuevas características, debug y "valorar implementar" — base de las fases 9, 10 y 11 |
-| [`tests.md`](tests.md) | Suite de tests y cobertura: comandos del runner, matriz módulo→test (54 unitarios + 7 E2E + auditorías), cobertura con c8 y umbrales |
+| [`tests.md`](tests.md) | Suite de tests y cobertura: comandos del runner, matriz módulo→test (65 unitarios + 7 E2E + auditorías), cobertura con c8 y umbrales |
 
 ## Cómo usar estas specs
 
@@ -114,20 +120,17 @@ Documentación de arquitectura y mecánicas — **cómo funciona** cada pieza y
 - **Prospectivas (fases 8-25):** especifican el trabajo pendiente (o lo que
   ya se ejecutó y cerró) y son la fuente de verdad de las decisiones de
   diseño; guían la implementación por bloques, cada bloque con su test
-  (convención de `AGENTS.md`). Las fases 12-18 están **cerradas y auditadas**
-  (ver `STATUS.md` y el bloque de cierre de cada spec con sus commits). Las
-  fases 12-19 están **cerradas y auditadas**; **19.5 (en curso), 19.6, 20,
-  21, 21.5, 22, 23, 24 y 25 son prospectivas** — cada una declara su
-   prerrequisito (19 exige la 18
-   cerrada; 19.5 exige 18 y 19; 19.6 exige 19.5; 20 exige 18; 21 exige 20;
-   21.5 exige 21; **21.6 exige 21.5; 22 exige 21.6; 22.1 (borrador) exige
-   F21.6 y se abre tras la 22**; 23 exige 22; 24 exige 23; 25 exige 24).
-  La 19.5 adelanta a la 19.6 el motor 3D y a la F21 el audio por bioma;
-  la F22 aporta los bloques de amatista que la F21 reusa en su geoda; la
-  **F21.5** (nueva, insertada entre F21 y F22 sin renumerar la serie)
-  absorbe la lista de mejoras del usuario (pesca, bloques 1.8-1.15,
-  combate/Trial Chambers, 1.21.5, Pale Garden 1.22, comandos); las
-  F24/F25 desbloquean el Won't "dimensiones" (Nether/End) al abrirse.
+  (convención de `AGENTS.md`). Las fases 0-22.3 están **cerradas/auditadas**;
+  **F23 está EN CURSO** (WIP en rama `fase23-diferidos-f22`) y **F24-F29
+  (incl. 26.5/27.5) son prospectivas**. Ver estado vivo en
+  [`STATUS.md`](../STATUS.md) y prerrequisitos en
+  [`DEPENDENCIAS.md`](../DEPENDENCIAS.md).
+  La 19.5 adelantó a la 19.6 el motor 3D y a la F21 el audio por bioma;
+  la F22 aportó los bloques de amatista que la F21 reusa en su geoda; la
+  **F21.5** (insertada entre F21 y F22 sin renumerar la serie) absorbió la
+  lista de mejoras del usuario (pesca, bloques 1.8-1.15, combate/Trial
+  Chambers, 1.21.5, Pale Garden 1.22, comandos); las F24/F25 desbloquean el
+  Won't "dimensiones" (Nether/End) al abrirse.
 - El estado real de cada tarea (checkboxes `[ ]`/`[x]`) vive en
   `TODO.md` (tracker, sin detalle narrativo); el detalle de cada fase se
   documenta en su spec de este índice. Al cerrar una fase se marcan sus

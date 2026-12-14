@@ -25,7 +25,7 @@ const {
 } = require("./constants.js");
 const { ItemStack } = require("./items.js"); // Fase 13 (C3): slots como clase
 
-function addToInventory(player, itemId, count = 1, durability) {
+function addToInventory(player, itemId, count = 1, durability, trim) {
 	// Las herramientas Y la armadura no se apilan (cada una con su durabilidad
 	// propia) y su count es siempre 1: ignoramos count a propósito (ningún
 	// call site añade más de 1 a la vez — el crafteo da 1 y el grid 1).
@@ -37,12 +37,15 @@ function addToInventory(player, itemId, count = 1, durability) {
 		player.inventory[empty] = new ItemStack(
 			itemId,
 			1,
-			durability ??
+			(durability ??
 				TOOL_DURABILITY[itemId] ??
 				ARMOR_DURABILITY[itemId] ??
 				HOE_DURABILITY[itemId] ??
 				(isBow(itemId) ? BOW_DURABILITY : undefined) ??
-				(isFishingRod(itemId) ? FISHING_ROD_DURABILITY : undefined)
+				(isFishingRod(itemId) ? FISHING_ROD_DURABILITY : undefined)) ||
+				undefined,
+			// Fase 23 (A3): trim opcional (solo lo pasa el crafteo de tintes).
+			trim
 		);
 		return true;
 	}

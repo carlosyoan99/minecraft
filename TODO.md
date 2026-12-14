@@ -1365,26 +1365,22 @@
 ## Fase 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza (Spec)
 
 > Especificación (la verdad de la fase): [`docs/spec/fase23-spec.md`](docs/spec/fase23-spec.md)
-> **EN CURSO** (abierta 2026-12-12, rama `fase23-diferidos-f22`) — prerrequisito: Fase 22 cerrada ✅.
-> Creada desde el plan 1.17→1.21 (diferidos) + entrevista 2026-08-15
-> (numeración: **F23 = diferidos de la F22**; F24 = Nether; F25 = End).
+> **✅ CERRADA (2026-12-14)** — suite **66/66** unitarios, `audit-fase23`
+> 17/17, `typecheck` limpio, `SCHEMA_VERSION` 6 intacto.
 
-- [ ] A1 Cuevas frondosas (Lush Caves): `MOSS_BLOCK`, `GLOW_BERRIES`
-      (luz), azaleas — variante de cueva profunda por hash 2D
-- [ ] A2 Breeze 1.21 simplificado: proyectil de viento que empuja
-      (knockback) usando `server/projectiles.js`; sin Trial Chambers
-- [ ] A3 Armor Trims: ~10 tintes por crafteo armadura+tinte; sin NBT
-      (campo `trim` retrocompatible del `ItemStack` o ítems por color;
-      decisión documentada; `unit-persistencia` en verde)
-- [ ] A4 Tuff y Caliza: bloques decorativos subterráneos (B/I + tesela)
-- [ ] A5 Ajolote (acuático) y cabra (embiste): mobs pasivos con patrón
-      F12/21, spawn por bioma
-- [ ] B1 Altura 256 (Y −64..191) SOLO si la F22 no subió y los tests lo
-      confirman; si sube: `SCHEMA_VERSION` 7 + migración + recalibración;
-      si no: veredicto documentado
-- [ ] C1 Cierre y auditoría de Fase 23: suite + E2E + `--audit` +
-      `unit-fase23` en verde + manual (lush cave, breeze, trim, tuff/caliza,
-      ajolote/cabra); `SCHEMA_VERSION` 6 o 7 según B1; docs y tracker al día
+- [x] A1 Cuevas frondosas (Lush Caves): `MOSS_BLOCK` (123), `GLOW_BERRIES`
+      (124, emiten luz) y `AZALEA` (125) generados por hash 2D determinista
+- [x] A2 Breeze 1.21 simplificado: proyectil de viento (`kind: "wind"`) que
+      empuja al jugador (`knockback`) y a los mobs, sin daño directo
+- [x] A3 Armor Trims: campo opcional `trim` del `ItemStack` (wire idéntico
+      sin trim) + crafteo armadura + tinte (5 tintes existentes)
+- [x] A4 Tuff y Caliza: bloques subterráneos con dureza, pico, icono y
+      entrada en el catálogo creativo
+- [x] A5 Ajolote (agua de cueva frondosa) y cabra (montaña, embiste)
+- [x] B1 Altura 256: veredicto **se mantiene 128** (Y −64..+63), con datos
+      de generación de la fase; sin `SCHEMA_VERSION` 7
+- [x] C1 Cierre y auditoría de Fase 23: `unit-fase23.js` (60 checks) +
+      `audit-fase23.js` (17 checks) + suite completa + docs y tracker al día
 
 ---
 

@@ -92,6 +92,37 @@ Profundidad, minerales y fauna 1.17–1.21 (spec
   tiene sus propios contadores `msgRate`/`actionRate`; test de
   aislamiento en `unit-fase22.js`; documentado en `Notas del usuario.md`.
 
+## Cambios de la Fase 23 (2026-12-14)
+
+Diferidos de la F22 (spec [`../spec/fase23-spec.md`](../spec/fase23-spec.md);
+tests `unit-fase23.js` 60 checks y `audit-fase23.js` 17 checks; suite 66/66,
+`SCHEMA_VERSION` 6 intacto):
+
+- **Cuevas frondosas (A1):** `isLushCave(wx, wz)` (ruido 2D > 0.72, nunca en
+  océano) decora las cuevas de esa columna: el suelo de piedra pasa a
+  `MOSS_BLOCK` (123) en el 40 % de las celdas, las bayas luminosas
+  (`GLOW_BERRIES` 124) cuelgan del techo en el 5 % y las azaleas
+  (`AZALEA` 125, no sólidas) brotan sobre el musgo en el 12 %. Las bayas
+  son fuente de luz del cliente (radio 7) por el mismo pipe que la antorcha.
+  **Los IDs son 123-125**: 200/201 chocaban con las herramientas y el chunk
+  es `Uint8Array` (un id > 255 se truncaría).
+- **Breeze (A2):** `tickBreeze` mantiene 8-16 bloques del objetivo y dispara
+  `shootWindChargeFromMob` cada 2 s; la bola de viento explota en
+  `windBurst` (radio 3) y **empuja sin dañar**: a los jugadores con el
+  evento `knockback` (abre `kbUntil` para el anti-cheat) y a los mobs con
+  `m.kb`. Sin Trial Chambers.
+- **Armor Trims (A3):** campo **opcional** `trim` del `ItemStack` con el
+  nombre del tinte. `handleCraft` tiene una regla especial: dos celdas con
+  armadura + tinte dan la misma armadura con `trim` (los 5 tintes del
+  juego). Sin trim el campo no se serializa, así que el wire y el guardado
+  no cambian y no hay migración. El cliente tiñe el icono.
+- **Ajolote y cabra (A5):** el ajolote solo aparece en el agua de una cueva
+  frondosa (`LUSH_WATER_SPAWN`) y la cabra en montaña de día y de noche
+  (`BIOME_SPAWN.mountain`). La cabra **no es hostil**: se acerca y embiste
+  al jugador cercano (daño 2). XP 1 y 2; la cabra suelta cordero crudo.
+- **Tuff y caliza (A4):** ya generaban en bolsas dentro de piedra y
+  deepslate; se completó lo que faltaba (icono y caliza en el creativo).
+
 ## El bucle principal (20 ticks/s)
 
 El juego no usa un game loop cliente: corre a **20 ticks/s**
@@ -106,8 +137,8 @@ El juego no usa un game loop cliente: corre a **20 ticks/s**
 
 ## Verificación
 
-- Suite unitaria: `node tests/run.js --unit` (64 tests).
-- Auditorías por fase: `node tests/run.js --audit` (8).
+- Suite unitaria: `node tests/run.js --unit` (66 tests).
+- Auditorías por fase: `node tests/run.js --audit` (10).
 - E2E con servidor vivo: `SEED=miSemilla2026 PORT=3998 node server.js` +
   `WS_URL=ws://localhost:3998 node tests/run.js --e2e`.
 - Cada mecánica enumera sus tests en la sección "Cambios a realizar y

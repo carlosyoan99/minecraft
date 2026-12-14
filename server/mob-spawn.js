@@ -16,6 +16,9 @@ const constants = require("./constants.js");
 const state = require("./state.js");
 /** @type {any} — World prototype methods added dynamically (not inferred by tsc) */
 const world = require("./world.js");
+// Fase 23 (A5): para saber si una columna de agua está en una cueva frondosa
+// (pool de ajolotes). generation.js no requiere mob-spawn.js: sin ciclo.
+const generation = require("./generation.js");
 
 const { players } = state;
 
@@ -70,14 +73,16 @@ const MOB_TOTAL = 30;
 // forest|plains|mountain (los ríos/océanos no son bioma: se detectan como
 // columna de agua con columnFloorY y se asocian al ahogado).
 const SPAWN_TYPES = {
-	day: ["cow", "pig", "chicken", "sheep", "rabbit", "bee", "axolotl"],
+	// Fase 23 (A5): el ajolote NO va en la tabla base (vive en el agua, ver
+	// WATER_SPAWN) ni la cabra en la de noche (es pasiva de montaña, ver
+	// BIOME_SPAWN): ambos tienen su pool propio.
+	day: ["cow", "pig", "chicken", "sheep", "rabbit", "bee"],
 	night: [
 		"zombie",
 		"creeper",
 		"skeleton",
 		"spider",
 		"breeze",
-		"goat",
 		"cow",
 		"pig",
 		"chicken",
@@ -134,6 +139,8 @@ function animalVariantFor(type, biome) {
 }
 const BIOME_SPAWN = {
 	taiga: { day: [], night: ["wolf"] },
+	// Fase 23 (A5): la cabra es el mob propio de la montaña (día y noche).
+	mountain: { day: ["goat"], night: ["goat"] },
 	// Fase 22 (D1): la rana es el pasivo diurno del pantano (MC real); la
 	// noche mantiene slimes + bogged. Manglar → cuando F21 lo añada.
 	swamp: { day: ["frog"], night: ["slime", "bogged"] }, // F21.5 D2: bogged hostil de noche (como MC)
@@ -144,6 +151,9 @@ const BIOME_SPAWN = {
 // eligen como mob propio del "agua" de día y de noche (E4), y se colocan
 // bajo la superficie (wy = fondo + 2) en vez de sobre el terreno.
 const WATER_SPAWN = ["drowned"];
+// Fase 23 (A5): en las cuevas frondosas el mob acuático es el ajolote (como
+// en MC). El resto del agua (océano/río/lago normal) mantiene al ahogado.
+const LUSH_WATER_SPAWN = ["axolotl"];
 
 // Hook inyectable: createMob vive en mob-species.js (fábrica cableada en
 // mobs.js). Este módulo NO requiere mobs.js para no crear ciclos; mobs.js
@@ -203,7 +213,9 @@ function spawnMobs(isNight) {
 			const isWater = floorY !== null;
 			const r = Math.random();
 			const biomePool = isWater
-				? WATER_SPAWN
+				? generation.isLushCave(hx, hz)
+					? LUSH_WATER_SPAWN
+					: WATER_SPAWN
 				: BIOME_SPAWN[world.getBiome(hx, hz)]?.[isNight ? "night" : "day"] ||
 					[];
 			// Un solo Math.random decide (determinismo de los tests). Cuando el
@@ -224,7 +236,7 @@ function spawnMobs(isNight) {
 			// el resto de terrestres nunca spawnean sobre agua (ni lagos ni
 			// océanos/ríos): un pasivo hundido se ahogaría, un hostil no podría
 			// perseguir — el rechazo de lagos de la Fase 0 queda cubierto aquí.
-			if (type === "drowned") {
+			if (type === "drowned" || type === "axolotl") {
 				if (!isWater) continue;
 			} else if (isWater) {
 				continue;
@@ -250,7 +262,7 @@ function spawnMobs(isNight) {
 			// es la excepción (E4): sale de día y de noche en su agua, y se
 			// coloca bajo la superficie (wy = fondo + 2, dentro del agua).
 			let wy;
-			if (type === "drowned") {
+			if (type === "drowned" || type === "axolotl") {
 				// Fase 15 (D5): columnFloorY devuelve el fondo en ESPACIO DE DISEÑO
 				// (1..4). La Y de MUNDO del lecho es floorY − DESIGN_OFFSET (−7..−4)
 				// y el ahogado nace 2 bloques sobre él; el clamp al techo del agua
@@ -314,6 +326,7 @@ module.exports = {
 	SPAWN_TYPES,
 	BIOME_SPAWN,
 	WATER_SPAWN,
+	LUSH_WATER_SPAWN, // Fase 23 (A5): pool acuático de las cuevas frondosas
 	ANIMAL_VARIANT, // Fase 21.5 (E1): variante de animal por bioma (tests)
 	animalVariantFor, // Fase 21.5 (E1): helper puro type+bioma→variant
 	spawnMobs,

@@ -48,8 +48,9 @@ const HOSTILE = new Set([
 	"drowned",
 	"creaking",
 	"bogged",
-	"breeze",
-	"goat"
+	"breeze"
+	// Fase 23 (A5): la cabra NO es hostil — es pasiva y solo embiste cuando
+	// el jugador se le acerca (su tick propio decide el ataque).
 ]);
 // Mobs que se queman con el sol de día (Fase 6: IA hostil más fiel): solo
 // los no-muertos clásicos arden al exponerse a la luz del día sin techo

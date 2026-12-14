@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const log = require("./log.js"); // Fase 19.5 (E2): niveles uniformes
 const path = require("node:path");
 const constants = require("./constants.js");
-const { B, FUEL_TICKS } = constants;
+const { B, FUEL_TICKS, I, isArmor } = constants;
 /** @type {any} state — imported from unchecked module */
 const state = require("./state.js");
 /** @type {any} — World prototype methods added dynamically (not inferred by tsc) */
@@ -130,6 +130,32 @@ function watchRecipeFiles(onChange) {
 }
 
 // grid: array de 9 celdas, cada una null o { id, count }
+// ============================================================
+// Fase 23 (A3): ARMOR TRIMS sin NBT
+// Crafteo especial (no vive en recetas.json): EXACTAMENTE dos celdas con una
+// pieza de armadura + un tinte dan esa misma armadura con el campo `trim`.
+// Sin trims combinables ni patrones: simplificación acordada en la spec.
+// Solo hay 5 tintes en el juego (rojo, amarillo, negro, marrón, gris) → 5
+// trims; la paleta de ~10 de MC queda reducida a los tintes existentes.
+// ============================================================
+const TRIM_DYES = {
+	[I.RED_DYE]: "red",
+	[I.YELLOW_DYE]: "yellow",
+	[I.BLACK_DYE]: "black",
+	[I.BROWN_DYE]: "brown",
+	[I.GRAY_DYE]: "gray"
+};
+
+// Devuelve { armorId, trim } si la grid es armadura + tinte, o null.
+function matchTrim(grid) {
+	const cells = grid.filter(Boolean);
+	if (cells.length !== 2) return null;
+	const armor = cells.find((c) => isArmor(c.id));
+	const dye = cells.find((c) => TRIM_DYES[c.id]);
+	if (!armor || !dye) return null;
+	return { armorId: armor.id, trim: TRIM_DYES[dye.id] };
+}
+
 function matchRecipe(grid) {
 	for (const recipe of Object.values(recipes)) {
 		const shape = recipe.shape;
@@ -364,6 +390,9 @@ module.exports = {
 	setRecipePaths,
 	watchRecipeFiles,
 	matchRecipe,
+	// Fase 23 (A3): armor trims (armadura + tinte)
+	matchTrim,
+	TRIM_DYES,
 	getFurnace,
 	getOrCreateFurnace,
 	emptyFurnace,

@@ -498,12 +498,12 @@ function makeBedTop(color) {
 	};
 }
 function makeBedSide(color) {
-	const light = lighten(color, 30);
+	const _light = lighten(color, 30);
 	const dark = darken(color, 50);
 	return (ctx, rng) => {
 		fill(ctx, PAL.wood);
 		rect(ctx, 0, 0, TILE, 3, PAL.woodDark);
-		rect(ctx, 0, 3, TILE, 9, light);
+		rect(ctx, 0, 3, TILE, 9, _light);
 		rect(ctx, 0, 12, TILE, 2, PAL.woodDark);
 		speckle(ctx, rng, color, 0.1);
 		rect(ctx, 2, 13, 2, 3, PAL.woodDark);
@@ -756,7 +756,7 @@ function drawPolishedAndesite(ctx, rng) {
 // Fase 21.5 (B2): linterna — marco de hierro (rectángulo oscuro con los
 // postes de las esquinas), paneles de vidrio (fondo cálido) y la llama
 // (centro brillante). Estilo MC: bobina con cruz de hierro y luz dentro.
-function drawLantern(ctx, rng) {
+function drawLantern(ctx, _rng) {
 	fill(ctx, "#6b5a4a"); // fondo cálido del interior (vidrio)
 	// Brillo de la llama en el centro
 	rect(ctx, 5, 5, 6, 6, "#f5c14a");
@@ -788,7 +788,7 @@ function drawLantern(ctx, rng) {
 
 // Fase 21.5 (B3): bambú — tallo verde con nudos (líneas horizontales cada
 // 4 px) y borde iluminado a la izquierda (cross-quad de planta alta).
-function drawBamboo(ctx, rng) {
+function drawBamboo(ctx, _rng) {
 	fill(ctx, "#3a8c2f");
 	for (let y = 0; y < 16; y += 4) rect(ctx, 0, y, 16, 1, "#2e6e24");
 	for (let x = 0; x < 16; x += 3) rect(ctx, x, 0, 1, 16, "#4aa83c");
@@ -809,7 +809,7 @@ function drawBambooPlanks(ctx, rng) {
 	speckle(ctx, rng, "#a08a2a", 0.04);
 }
 // Andamio: marco naranja con cruz diagonal (estructura ligera de bambú).
-function drawScaffolding(ctx, rng) {
+function drawScaffolding(ctx, _rng) {
 	fill(ctx, "#d89a4e");
 	rect(ctx, 0, 0, 16, 2, "#b8742e");
 	rect(ctx, 0, 14, 16, 2, "#b8742e");
@@ -825,7 +825,7 @@ function drawScaffolding(ctx, rng) {
 
 // Fase 21.5 (B5): abanico de coral — ramitas ramificadas sobre transparente
 // (se dibuja como cross-quad, como las plantas).
-function drawCoralFan(ctx, rng) {
+function drawCoralFan(ctx, _rng) {
 	rect(ctx, 7, 8, 2, 8, "#d95a50"); // tallo central
 	rect(ctx, 6, 5, 1, 5, "#e86a5e"); // rama izq
 	rect(ctx, 9, 4, 1, 6, "#e86a5e"); // rama der
@@ -839,7 +839,7 @@ function drawCoralFan(ctx, rng) {
 	px(ctx, 9, 8, "#a83a34");
 }
 // Kelp: tallo largo ondulado con hojas laterales (cross-quad de planta alta).
-function drawKelp(ctx, rng) {
+function drawKelp(ctx, _rng) {
 	rect(ctx, 7, 0, 2, 16, "#2f7a30"); // tallo vertical
 	for (let y = 2; y < 16; y += 3) {
 		if (y % 2 === 0) rect(ctx, 3, y, 4, 1, "#4a9a48");
@@ -851,7 +851,7 @@ function drawKelp(ctx, rng) {
 	px(ctx, 7, 12, "#245e24");
 }
 // Pasto marino: hojas curvas bajas (cross-quad, como la hierba alta).
-function drawSeagrass(ctx, rng) {
+function drawSeagrass(ctx, _rng) {
 	rect(ctx, 5, 8, 2, 6, "#2f7a30");
 	rect(ctx, 9, 9, 2, 5, "#3a8f3a");
 	rect(ctx, 7, 6, 2, 8, "#4a9a48");
@@ -873,7 +873,7 @@ function drawBlastFurnace(ctx, rng) {
 	speckle(ctx, rng, "#5a4a3a", 0.08);
 }
 // Fase 21.5 (E3): bloques decorativos — arbustos, hojarasca, flores secas.
-function drawFireflyBush(ctx, rng) {
+function drawFireflyBush(ctx, _rng) {
 	fill(ctx, "#2a4a1a");
 	for (const [x, y] of [
 		[3, 4],
@@ -1180,6 +1180,47 @@ function drawCalciteTile(ctx, rng) {
 	rect(ctx, 5, 10, 5, 4, "#ebe8df");
 	rect(ctx, 0, 0, 16, 1, "#d0ccc2");
 	rect(ctx, 0, 15, 16, 1, "#d0ccc2");
+}
+// Fase 23 (A1): bloque de musgo — cubo verde con matas y esporas.
+function drawMossBlockTile(ctx, rng) {
+	fill(ctx, "#5a8a3a");
+	speckle(ctx, rng, "#4a7530", 0.3);
+	speckle(ctx, rng, "#6f9c4a", 0.2);
+	rect(ctx, 2, 3, 5, 4, "#6f9c4a");
+	rect(ctx, 9, 8, 5, 5, "#4a7530");
+	rect(ctx, 0, 0, 16, 1, "#6f9c4a");
+	rect(ctx, 0, 15, 16, 1, "#3f6628");
+}
+// Fase 23 (A1): bayas luminosas — racimo naranja colgante sobre tallo
+// (cross-quad: fondo transparente; el brillo lo da la luz horneada).
+function drawGlowBerriesTile(ctx, rng) {
+	fill(ctx, "#00000000");
+	rect(ctx, 7, 0, 2, 16, "#3f6628"); // tallo
+	for (const [x, y, w, h] of [
+		[3, 3, 4, 4],
+		[9, 5, 4, 4],
+		[4, 9, 5, 5],
+		[10, 11, 3, 3]
+	]) {
+		rect(ctx, x, y, w, h, "#d8a040");
+		rect(ctx, x + 1, y + 1, 1, 1, "#f5d47a"); // brillo
+	}
+	speckle(ctx, rng, "#b07a20", 0.05);
+}
+// Fase 23 (A1): azalea — arbusto florecido (cross-quad).
+function drawAzaleaTile(ctx, rng) {
+	fill(ctx, "#00000000");
+	rect(ctx, 6, 6, 4, 10, "#4a3a22"); // tallo
+	rect(ctx, 2, 2, 12, 9, "#3f7a30"); // follaje
+	speckle(ctx, rng, "#4f8f3c", 0.35);
+	for (const [x, y] of [
+		[4, 4],
+		[8, 3],
+		[10, 6],
+		[5, 8],
+		[9, 8]
+	])
+		rect(ctx, x, y, 2, 2, "#c85a9a"); // flores
 }
 // Fase 21.5 (D6): jukebox — bloque de madera oscura con ranura de disco.
 function drawJukebox(ctx, _rng) {
@@ -1527,7 +1568,11 @@ const TILES = [
 	// Fase 22 (B1): amatista.
 	drawAmethystBlockTile, // 193 bloque de amatista
 	drawAmethystClusterTile, // 194 cluster de amatista (cross)
-	drawCalciteTile // 195 calcita (Fase 23 A4)
+	drawCalciteTile, // 195 calcita (Fase 23 A4)
+	// Fase 23 (A1): Lush Caves
+	drawMossBlockTile, // 196 bloque de musgo
+	drawGlowBerriesTile, // 197 bayas luminosas (cross)
+	drawAzaleaTile // 198 azalea (cross)
 ];
 
 // El mapa de teselas por bloque/cara (BLOCK_TEX) y los rectángulos UV viven en

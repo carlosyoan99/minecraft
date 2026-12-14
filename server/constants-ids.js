@@ -247,10 +247,14 @@ const B = {
 	TUFF: 198, // ID canónico (única definición; ver nota en la F21.5)
 	CALCITE: 199,
 	// ============================================================
-	// Fase 23 (A1): Lush Caves
+	// Fase 23 (A1): Lush Caves — musgo, bayas luminosas y azalea. IDs 123-125:
+	// el 200/201 chocaba con las herramientas (pico de madera 200 / piedra 201)
+	// y el picker pintaba picos en vez de bloques. Deben ser ≤ 255: los chunks
+	// se guardan en Uint8Array (un id mayor se truncaría).
 	// ============================================================
-	MOSS_BLOCK: 200,
-	GLOW_BERRIES: 201
+	MOSS_BLOCK: 123,
+	GLOW_BERRIES: 124,
+	AZALEA: 125
 };
 
 // Fase 21.5 (C4): 16 camas de colores + la cama base (24) comparten

@@ -221,8 +221,9 @@ export const BLOCK_COLORS = {
 	198: 0x8f8f8f,
 	199: 0xe8e8e0,
 	// Fase 23 (A1): Lush Caves
-	200: 0x5a8a3a,
-	201: 0xd8a040
+	123: 0x5a8a3a,
+	124: 0xd8a040,
+	125: 0xa8508c
 };
 export const BLOCK_NAMES = {
 	1: "Tierra",
@@ -400,8 +401,9 @@ export const BLOCK_NAMES = {
 	198: "Toba",
 	199: "Calcita",
 	// Fase 23 (A1): Lush Caves
-	200: "Bloque de musgo",
-	201: "Bayas luminosas"
+	123: "Bloque de musgo",
+	124: "Bayas luminosas",
+	125: "Azalea"
 };
 export const WATER = 20;
 export const SAND = 6; // Fase 10: paridad con server/constants.js (contexto musical por bioma)
@@ -703,14 +705,16 @@ export const PLACEABLE_BLOCKS = new Set([
 	// Fase 23 (A4): tuff y calcita
 	198, 199,
 	// Fase 23 (A1): Lush Caves
-	200
+	123, 124, 125
 ]);
 // Bloques NO sólidos que se rompen al instante (plantas y cultivos, Fase 9).
 // Fase 21.5 (B3): bambú (planta alta) y andamio (no sólido, escalable).
 // Fase 21.5 (B5): coral y algas bajo el agua (cross-quad).
 export const NON_SOLID_PLANTS = new Set([
-	27, 33, 34, 35, 43, 80, 82, 86, 87, 88, 92, 93, 94, 95, 96, 97, 98, 180, 201
-]); // 27/33/34/35/43 = flores/hierba/lianas (Fase 9/11); 180 = musgo pálido (F1)
+	27, 33, 34, 35, 43, 80, 82, 86, 87, 88, 92, 93, 94, 95, 96, 97, 98, 180, 124,
+	125
+]); // 27/33/34/35/43 = flores/hierba/lianas (Fase 9/11); 180 = musgo pálido (F1);
+// 124/125 = bayas luminosas y azalea de Lush Caves (F23 A1)
 // Armadura equipable (Fase 7): clic derecho con la pieza en mano la equipa.
 // No se apilan (cada pieza con su durabilidad, como las herramientas).
 export const ARMOR_ITEMS = new Set([
@@ -823,9 +827,20 @@ export const SCULK_VEIN = 197;
 // Fase 23 (A4): bloques decorativos subterráneos.
 export const TUFF = 198;
 export const CALCITE = 199;
-// Fase 23 (A1): Lush Caves
-export const MOSS_BLOCK = 200;
-export const GLOW_BERRIES = 201;
+// Fase 23 (A3): Armor Trims — color = nombre del tinte aplicado al ítem.
+// Sincronizado con TRIM_DYES de server/crafting.js (5 tintes existentes).
+export const TRIM_COLORS = {
+	red: "#d05050",
+	yellow: "#e8c840",
+	black: "#3a3a3a",
+	brown: "#8a5a2a",
+	gray: "#9a9a9a"
+};
+// Fase 23 (A1): Lush Caves — IDs 123-125 (antes 200/201, que chocaban con
+// las herramientas 200-219). Deben ser ≤ 255: el chunk se guarda en Uint8Array.
+export const MOSS_BLOCK = 123;
+export const GLOW_BERRIES = 124;
+export const AZALEA = 125;
 export const MUSIC_DISC_CAT = 275;
 export const MUSIC_DISC_13 = 276;
 // Fase 22 (A4): minerales en bruto — se funden en el horno.

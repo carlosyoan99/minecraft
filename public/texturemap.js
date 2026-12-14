@@ -204,9 +204,11 @@ const BLOCK_TEX = {
 	// Fase 23 (A4): tuff y calcita generadas
 	198: { all: 183 },
 	199: { all: 195 },
-	// Fase 23 (A1): Lush Caves
-	200: { all: 177 },
-	201: { all: 54 }
+	// Fase 23 (A1): Lush Caves — musgo (cubo), bayas luminosas (cross) y
+	// azalea (cross).
+	123: { all: 196 },
+	124: { all: 197 },
+	125: { all: 198 }
 };
 
 // Devuelve el índice de tesela para un bloque y una cara.

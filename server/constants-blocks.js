@@ -38,7 +38,11 @@ const NON_SOLID_PLANTS = new Set([
 	B.PAINTING,
 	// Fase 22 (B1): el cluster de amatista es un cristal que crece dentro de
 	// las geodas — no es sólido (se atraviesa como una planta, MC).
-	B.AMETHYST_CLUSTER
+	B.AMETHYST_CLUSTER,
+	// Fase 23 (A1): las bayas luminosas y la azalea son vegetación de Lush
+	// Caves (cross-quad: se atraviesan y se rompen al instante).
+	B.GLOW_BERRIES,
+	B.AZALEA
 ]);
 // Sólido para física/validación: el agua no es sólida (se nada en ella), la
 // antorcha/cama tampoco (se atraviesan) y las plantas (Fase 9) tampoco.
@@ -137,7 +141,6 @@ const isAxe = (id) => id >= 205 && id <= 209;
 const isShovel = (id) => id >= 210 && id <= 214;
 const isSword = (id) => id >= 215 && id <= 219;
 const isHoe = (id) => id >= 240 && id <= 244;
-
 
 const isBucket = (id) =>
 	id === I.BUCKET || id === I.WATER_BUCKET || id === I.LAVA_BUCKET;

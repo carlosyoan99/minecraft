@@ -83,7 +83,7 @@ function updateArmorUI() {
 			const pct = maxD ? Math.max(0, Math.min(100, (cur / maxD) * 100)) : 100;
 			const color = pct > 50 ? "#5fd34f" : pct > 20 ? "#e8b93f" : "#e8544f";
 			el.innerHTML =
-				`${itemVisual(piece.id)}` +
+				`${itemVisual(piece.id, 1, piece.trim)}` +
 				`<div class="durbar"><i style="width:${pct.toFixed(0)}%;background:${color}"></i></div>`;
 			el.title = `${itemLabel(piece.id)} (${cur}/${maxD}) — clic para quitarla`;
 			el.addEventListener("click", () =>
@@ -124,7 +124,7 @@ export function updateCraftInventoryUI() {
 		const el = document.createElement("div");
 		el.className = "slot";
 		if (item) {
-			el.innerHTML = `${itemVisual(item.id)}<span class="count">${item.count}</span>`;
+			el.innerHTML = `${itemVisual(item.id, 1, item.trim)}<span class="count">${item.count}</span>`;
 			attachSlotTooltip(el, item);
 			el.addEventListener("click", () => {
 				const emptyGridSlot = craftingGrid.findIndex((c) => !c);

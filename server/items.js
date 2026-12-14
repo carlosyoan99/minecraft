@@ -15,7 +15,7 @@
 // ni formato cambia.
 // ============================================================
 class ItemStack {
-	constructor(id, count = 1, durability) {
+	constructor(id, count = 1, durability, trim) {
 		this.id = id;
 		this.count = count;
 		// La durabilidad es opcional: solo herramientas/armadura/arco la
@@ -23,6 +23,11 @@ class ItemStack {
 		// como los literales anteriores).
 		if (durability !== undefined && durability !== null)
 			this.durability = durability;
+		// Fase 23 (A3): Armor Trims SIN NBT — un campo opcional con el nombre
+		// del tinte ("red", "yellow", ...). Si no hay trim (undefined) NO se
+		// serializa: el wire y el guardado siguen siendo idénticos a los de
+		// antes (retrocompatible, sin subir SCHEMA_VERSION).
+		if (trim) this.trim = trim;
 	}
 
 	// Normaliza un slot cualquiera (null | literal | ItemStack) a ItemStack
@@ -31,7 +36,7 @@ class ItemStack {
 	static from(slot) {
 		if (!slot) return null;
 		if (slot instanceof ItemStack) return slot;
-		return new ItemStack(slot.id, slot.count, slot.durability);
+		return new ItemStack(slot.id, slot.count, slot.durability, slot.trim);
 	}
 
 	// Crea un array de `n` slots vacíos (null), patrón del inventario/cofres.
@@ -60,6 +65,8 @@ class ItemStack {
 	toPlain() {
 		const o = { id: this.id, count: this.count };
 		if (this.durability !== undefined) o.durability = this.durability;
+		// Fase 23 (A3): el trim solo viaja si existe (mismo wire que antes).
+		if (this.trim) o.trim = this.trim;
 		return o;
 	}
 }

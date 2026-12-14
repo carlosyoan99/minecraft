@@ -62,8 +62,9 @@ export function isTyping() {
 // Icono procedural del ítem (Fase 7): sprite del atlas recortado por CSS.
 // Fallback al texto si el ítem aún no tiene icono (defensivo para ítems
 // futuros). `scale` agranda la tesela (hotbar 1.5x, paneles 1x).
-export function itemVisual(id, scale = 1) {
-	const css = itemIconCss(id, scale);
+export function itemVisual(id, scale = 1, trim) {
+	// Fase 23 (A3): `trim` (opcional) tiñe el icono de las armaduras.
+	const css = itemIconCss(id, scale, trim);
 	return css
 		? `<div class="item-ico${scale > 1 ? " item-ico-lg" : ""}" style="background:${css}"></div>`
 		: `<span class="item-txt">${itemLabel(id)}</span>`;
@@ -120,7 +121,7 @@ function maxDurability(item) {
 const slotHtml = (i) => {
 	const item = inventory[i];
 	if (!item) return "";
-	let html = `${itemVisual(item.id, 1.5)}<span class="count">${item.count}</span>`;
+	let html = `${itemVisual(item.id, 1.5, item.trim)}<span class="count">${item.count}</span>`;
 	const maxD = maxDurability(item);
 	if (maxD) {
 		const cur = typeof item.durability === "number" ? item.durability : maxD;

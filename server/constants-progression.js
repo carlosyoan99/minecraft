@@ -66,7 +66,11 @@ const MOB_XP = {
 	// Fase 21.5 (D2): Bogged — 5 XP al morir, como el esqueleto.
 	bogged: 5,
 	// Fase 22 (D1): rana — pasivo pequeño, 1 XP como el bee.
-	frog: 1
+	frog: 1,
+	// Fase 23 (A2/A5): breeze (hostil), ajolote y cabra (pasivos).
+	breeze: 5,
+	axolotl: 1,
+	goat: 2
 };
 const ORE_XP = {
 	[B.COAL_ORE]: 1,
@@ -302,8 +306,13 @@ const CREATIVE_ITEMS = [
 	B.COPPER_SLAB,
 	B.COPPER_DOOR,
 	B.TUFF,
+	B.CALCITE,
 	B.POLISHED_TUFF,
-	B.TUFF_BRICKS
+	B.TUFF_BRICKS,
+	// Fase 23 (A1): Lush Caves
+	B.MOSS_BLOCK,
+	B.GLOW_BERRIES,
+	B.AZALEA
 ];
 // Todos los ítems/armas/herramientas del juego (para el picker creativo).
 const ALL_TOOLS_AND_ARMOR = [

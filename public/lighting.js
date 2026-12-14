@@ -29,8 +29,9 @@ const AIR = 0,
 	WATER = 20,
 	TORCH = 23,
 	LANTERN = 79,
-	// Fase 23 (A1): bayas luminosas emiten luz y dejan pasarla
-	GLOW_BERRIES = 201;
+	// Fase 23 (A1): bayas luminosas emiten luz y dejan pasarla (ID 124,
+	// renumerado desde el 201 para no chocar con las herramientas).
+	GLOW_BERRIES = 124;
 
 // Fase 22.3 (L1): radio efectivo de una fuente. Las entradas del torchSet
 // son [wx, wy, wz, blockId] (el id llegó con la F22.3); las listas antiguas

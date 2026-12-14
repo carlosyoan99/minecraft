@@ -139,7 +139,11 @@ function isCaveBlock(wx, wy, wz, nearSurface) {
 // Fase 23 (A1): Lush Caves — regiones decoradas en cuevas profundas
 const LUSH_CAVE_MAX_Y = -10;
 function isLushCave(wx, wz) {
-	if (biomes.getBiome(wx, wz) === "ocean" || biomes.getBiome(wx, wz) === "deep_ocean") return false;
+	if (
+		biomes.getBiome(wx, wz) === "ocean" ||
+		biomes.getBiome(wx, wz) === "deep_ocean"
+	)
+		return false;
 	const n = (noise.noise2D_ore(wx * 0.04 + 555, wz * 0.04 - 333) + 1) / 2;
 	return n > 0.72;
 }
@@ -245,9 +249,10 @@ function polishedStoneAt(wx, y, wz) {
 // Fase 23 (A4): tuff y calcita en bolsas subterráneas (deterministas).
 function tuffCalciteAt(wx, y, wz) {
 	if (y > 16 || y < -32) return null;
-	const roll = (noise.noise2D_ore(wx * 0.18 + y * 6.1, wz * 0.18 - 31.7) + 1) / 2;
+	const roll =
+		(noise.noise2D_ore(wx * 0.18 + y * 6.1, wz * 0.18 - 31.7) + 1) / 2;
 	if (roll > 0.93) return B.TUFF;
-	if (roll > 0.90) return B.CALCITE;
+	if (roll > 0.9) return B.CALCITE;
 	return null;
 }
 
@@ -511,13 +516,37 @@ function generateChunk(cx, cz) {
 					// piso con musgo
 					const idxBelow = core.idx(x, core.toLocal(y - 1), z);
 					const below = data[idxBelow];
-					if (below === B.STONE || below === B.DEEPSLATE || below === B.TUFF || below === B.CALCITE || below === B.GRANITE || below === B.DIORITE || below === B.ANDESITE || below === B.COBBLESTONE) {
+					if (
+						below === B.STONE ||
+						below === B.DEEPSLATE ||
+						below === B.TUFF ||
+						below === B.CALCITE ||
+						below === B.GRANITE ||
+						below === B.DIORITE ||
+						below === B.ANDESITE ||
+						below === B.COBBLESTONE
+					) {
 						if (rand() < 0.4) data[idxBelow] = B.MOSS_BLOCK;
 					}
+					// Fase 23 (A1): azaleas sobre el musgo (vegetación decorativa).
+					// Se colocan ANTES de las bayas: el paso de bayas exige aire.
+					if (data[idxBelow] === B.MOSS_BLOCK && rand() < 0.12)
+						data[idx] = B.AZALEA;
 					// bayas colgando del techo
 					const idxAbove = core.idx(x, core.toLocal(y + 1), z);
 					const above = data[idxAbove];
-					if ((above === B.STONE || above === B.DEEPSLATE || above === B.TUFF || above === B.CALCITE || above === B.GRANITE || above === B.DIORITE || above === B.ANDESITE || above === B.COBBLESTONE || above === B.MOSS_BLOCK) && rand() < 0.05) {
+					if (
+						(above === B.STONE ||
+							above === B.DEEPSLATE ||
+							above === B.TUFF ||
+							above === B.CALCITE ||
+							above === B.GRANITE ||
+							above === B.DIORITE ||
+							above === B.ANDESITE ||
+							above === B.COBBLESTONE ||
+							above === B.MOSS_BLOCK) &&
+						rand() < 0.05
+					) {
 						if (data[idx] === B.AIR) data[idx] = B.GLOW_BERRIES;
 					}
 				}
@@ -1056,6 +1085,9 @@ function generateChunk(cx, cz) {
 
 module.exports = {
 	generateChunk,
+	// Fase 23 (A1/A5): variante de cueva frondosa (la usa mob-spawn para el
+	// ajolote y los tests de generación).
+	isLushCave,
 	isPondAt,
 	isLavaPondAt,
 	isSwampPoolAt,

@@ -88,11 +88,33 @@ function handleCraft(p, ws, _data) {
 		}
 		playerHelpers.addToInventory(p, recipe.result.id, recipe.result.count || 1);
 		playerHelpers.sendInventory(p);
+		ws.send(
+			JSON.stringify({
+				event: "crafting_grid_update",
+				data: { grid: p.craftingGrid, success: true }
+			})
+		);
+		return;
+	}
+	// Fase 23 (A3): crafteo especial de Armor Trims (armadura + tinte). No es
+	// una receta de recetas.json: la consumición es la misma (1 por celda) y
+	// el resultado es la MISMA armadura con `trim` (sin NBT).
+	const trim = crafting.matchTrim(p.craftingGrid);
+	if (trim) {
+		for (let i = 0; i < 9; i++) {
+			const cell = p.craftingGrid[i];
+			if (cell) {
+				cell.count -= 1;
+				p.craftingGrid[i] = cell.count > 0 ? cell : null;
+			}
+		}
+		playerHelpers.addToInventory(p, trim.armorId, 1, undefined, trim.trim);
+		playerHelpers.sendInventory(p);
 	}
 	ws.send(
 		JSON.stringify({
 			event: "crafting_grid_update",
-			data: { grid: p.craftingGrid, success: !!recipe }
+			data: { grid: p.craftingGrid, success: !!(recipe || trim) }
 		})
 	);
 }
@@ -116,7 +138,13 @@ function handleGridSet(p, ws, data) {
 	// Conservar la durabilidad al pasar una herramienta por la mesa (evita
 	// "repararla" gratis y, por tanto, duplicar usos). Fase 13 (C3): el slot
 	// es un ItemStack (JSON idéntico al wire).
-	p.craftingGrid[toGridSlot] = new ItemStack(item.id, 1, item.durability);
+	// Fase 23 (A3): el trim viaja con la pieza al pasar por la mesa.
+	p.craftingGrid[toGridSlot] = new ItemStack(
+		item.id,
+		1,
+		item.durability,
+		item.trim
+	);
 	item.count -= 1;
 	if (item.count <= 0) p.inventory[fromInventorySlot] = null;
 	playerHelpers.sendInventory(p);
@@ -132,7 +160,13 @@ function handleGridClear(p, ws) {
 	for (let i = 0; i < 9; i++) {
 		const cell = p.craftingGrid[i];
 		if (cell)
-			playerHelpers.addToInventory(p, cell.id, cell.count, cell.durability);
+			playerHelpers.addToInventory(
+				p,
+				cell.id,
+				cell.count,
+				cell.durability,
+				cell.trim
+			);
 	}
 	p.craftingGrid.fill(null);
 	playerHelpers.sendInventory(p);
@@ -1158,7 +1192,7 @@ function musicaCoordsValidas(p, data) {
 	return true;
 }
 
-function handleJukeboxInteract(p, ws, data) {
+function handleJukeboxInteract(p, _ws, data) {
 	if (!musicaCoordsValidas(p, data)) return;
 	const { x, y, z } = data;
 	// S1 (Fase 22.3): la clave del estado usa las coords FLOOR (bloque real).
@@ -1205,7 +1239,7 @@ function handleJukeboxInteract(p, ws, data) {
 // El servidor envía note_play a los clientes cercanos con un pitch
 // aleatorio (0-24, como MC). No requiere estado persistente.
 // ============================================================
-function handleNoteBlockClick(p, ws, data) {
+function handleNoteBlockClick(p, _ws, data) {
 	if (!musicaCoordsValidas(p, data)) return;
 	const { x, y, z } = data;
 	if (

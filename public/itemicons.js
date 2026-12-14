@@ -8,7 +8,7 @@
 // La lógica de dibujo es PURA (grid de celdas, sin canvas ni DOM):
 // tests/unit-itemicons.js la importa en Node como ESM.
 // ============================================================
-import { BLOCK_COLORS } from "./constants.js";
+import { BLOCK_COLORS, TRIM_COLORS } from "./constants.js";
 
 const TILE = 16; // px por tesela
 
@@ -1565,6 +1565,9 @@ for (const id of [182, 183, 184, 185, 187, 188])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 // Fase 23 (A4): tuff y calcita generados (198-199).
 for (const id of [198, 199]) ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
+// Fase 23 (A1): Lush Caves — musgo, bayas luminosas y azalea (123-125).
+for (const id of [123, 124, 125])
+	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 // Fase 21.5 (D6): jukebox, pintura y note block (189-191) — cubo con su color.
 for (const id of [189, 190, 191])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
@@ -1807,7 +1810,7 @@ function computeFingerprint() {
 	return `${ids.length}:${ids.reduce((a, b) => a + b, 0)}`;
 }
 
-export function itemIconCss(id, scale = 1) {
+export function itemIconCss(id, scale = 1, trim) {
 	if (!ICONS[id]) return null;
 	if (!tileIndex.size) {
 		itemIconIds().forEach((x, i) => {
@@ -1818,7 +1821,12 @@ export function itemIconCss(id, scale = 1) {
 	const url = getAtlasUrl();
 	const w = itemIconIds().length * TILE * scale;
 	const s = TILE * scale;
-	return `url("${url}") -${col * s}px 0 / ${w}px ${s}px no-repeat`;
+	const base = `url("${url}") -${col * s}px 0 / ${w}px ${s}px no-repeat`;
+	// Fase 23 (A3): el trim pinta la armadura con una capa de color
+	// multiplicada; sin trim el CSS es EXACTAMENTE el de antes.
+	const color = trim ? TRIM_COLORS[trim] : null;
+	if (!color) return base;
+	return `linear-gradient(${color}b0, ${color}b0), ${base};background-blend-mode:multiply`;
 }
 // Fase 19 (E): hot-reload del atlas de iconos — descarta el atlas cacheado y
 // el índice de teselas; la siguiente itemIconCss() lo reconstruye con el

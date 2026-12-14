@@ -58,7 +58,7 @@ graph LR
     class F22_1 done;
     class F22_3 done;
     class F22_2 done;
-    class F23 active;
+    class F23 done;
     class F24,F25,F26,F26_5,F27,F27_5,F28,F29 planned;
 ```
 
@@ -97,7 +97,7 @@ graph LR
 | 22.1 | [`fase22.1-spec.md`](docs/spec/fase22.1-spec.md) | F22 cerrada | ✅ **Cerrada (2026-08-22)** — CI Actions bloqueante, Dependabot semanal, madge/knip informativos, stats.js + GPUStatsPanel+F3, addons three vendorizados |
 | 22.2 | [`fase22.2-spec.md`](docs/spec/fase22.2-spec.md) | F22 cerrada (**en paralelo con 22.1**, decisión del usuario 2026-08-23; antes exigía 22.1) | ✅ **Cerrada (2026-08-23)** — `// @ts-check` en **todos los 36 módulos server/** + public/constants, `@typedef` Player/World/Armor/RespawnPoint, lib es2022 |
 | 22.3 | [`fase22.3-spec.md`](docs/spec/fase22.3-spec.md) | F21.6 cerrada (**en paralelo con 22.1/22.2**, decisión del usuario 2026-08-23) | ✅ **Cerrada (2026-08-24)** — L1 linterna, B1 cabezas, S1 pase servidor 16 áreas, V1 perfilado, R1 residuos |
-| 23 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada | 🔄 EN CURSO (2026-12-12, rama `fase23-diferidos-f22`) |
+| 23 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada | ✅ **Cerrada (2026-12-14)** — Lush Caves, breeze, trims, tuff/caliza, ajolote/cabra; B1 = se mantiene 128 |
 | 24 | [`fase24-spec.md`](docs/spec/fase24-spec.md) | F23 cerrada | 📝 Prospectiva |
 | 25 | [`fase25-spec.md`](docs/spec/fase25-spec.md) | F24 cerrada | 📝 Prospectiva |
 | 26 | [`fase26-spec.md`](docs/spec/fase26-spec.md) | F25 cerrada | 📝 Prospectiva (orden post-F25: F29→**F26**→F27→F28) |

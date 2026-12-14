@@ -962,7 +962,9 @@ const FOOD_DROPS = {
 	pig: { id: I.PORKCHOP, min: 1, max: 3 },
 	chicken: { id: I.CHICKEN, min: 1, max: 2 },
 	sheep: { id: I.MUTTON, min: 1, max: 2 },
-	rabbit: { id: I.RABBIT, min: 1, max: 2 } // Fase 5: nuevo pasivo
+	rabbit: { id: I.RABBIT, min: 1, max: 2 }, // Fase 5: nuevo pasivo
+	// Fase 23 (A5): la cabra suelta cordero asado crudo (como en MC).
+	goat: { id: I.MUTTON, min: 1, max: 2 }
 };
 // Drops no comestibles (Fase 5): la araña suelta hilo (para lana); la vaca y
 // el conejo sueltan cuero (material de la armadura de cuero, Fase 7).

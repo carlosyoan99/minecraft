@@ -1,6 +1,8 @@
 # Fase 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza (Spec)
 
-> **Estado:** `[EN CURSO]`
+> **Estado:** `[COMPLETADA]` (2026-12-14) — suite **66/66** unitarios,
+> `--audit` con `audit-fase23` (17/17), `typecheck` limpio y `SCHEMA_VERSION` 6
+> intacto. Detalle de lo implementado en §6.
 
 > Documento creado a partir de: `docs/Notas del usuario.md` (sección
 > "Actualizaciones Minecraft 1.17 → 1.21", diferidos) y la entrevista
@@ -171,6 +173,58 @@ Camello) y los confirmados en las notas ("Restricciones confirmadas
    (`unit-fase23.js`) verdes, docs al día y Won't de la F22 respetado.
 
 > **Tests que cubren esta fase (previstos):** `tests/unit-fase23.js`, `tests/audit-fase23.js`.
+
+---
+
+## 6. Estado de implementación (cierre 2026-12-14)
+
+### Decisiones tomadas al implementar
+
+- **A1 — IDs de Lush Caves (123-125).** Los bloques nuevos nacieron en
+  200/201, que **chocaban con las herramientas** (pico de madera 200, de
+  piedra 201): el picker creativo pintaba picos en vez de bloques. Se
+  renumeraron a `MOSS_BLOCK` 123, `GLOW_BERRIES` 124 y `AZALEA` 125. No se
+  usaron IDs > 255 porque **el chunk se guarda en `Uint8Array`**: un id
+  mayor se trunca (283 & 255 = 27) y el bloque desaparece del mundo.
+- **A1 — Azalea** entra como bloque no sólido (cross-quad) que se genera
+  sobre el musgo (12 % de las celdas de musgo), además del musgo de suelo
+  (40 %) y las bayas de techo (5 %).
+- **A2 — Breeze:** clase + `tickBreeze` (mantiene 8-16 bloques y dispara
+  cada 2 s), proyectil `kind: "wind"` y `windBurst` (radio 3, empuje 0.8,
+  **sin daño directo**). El empuje usa el evento `knockback` (mismo pipe
+  que la TNT) y `m.kb` para los mobs; abre la ventana anti-cheat
+  `kbUntil`.
+- **A3 — Armor Trims sin NBT:** campo **opcional** `trim` del `ItemStack`
+  (nombre del tinte). Sin trim NO se serializa, así que el wire y el
+  guardado son idénticos a antes (no sube `SCHEMA_VERSION`) y
+  `unit-persistencia` sigue verde. El crafteo es una regla especial (no
+  vive en `recetas.json`): **exactamente dos celdas** con armadura +
+  tinte → la misma armadura con `trim`. Solo hay **5 tintes** en el juego
+  (rojo, amarillo, negro, marrón, gris), así que la paleta de ~10 de MC
+  queda en 5 (documentado). El color se ve en el cliente: el icono se
+  tiñe con una capa de color multiplicada.
+- **A4 — Tuff y caliza:** ya generaban en bolsas (`tuffCalciteAt`) con
+  durezas 1.5/0.75 y recolección con pico; se añadió la tesela/icono y la
+  entrada de caliza en el catálogo creativo (faltaba).
+- **A5 — Ajolote y cabra:** el ajolote es acuático y aparece en el agua
+  de las **cuevas frondosas** (`LUSH_WATER_SPAWN`); la cabra es pasiva de
+  **montaña** (día y noche, `BIOME_SPAWN.mountain`) y **no es hostil**
+  (su tick embiste al jugador cercano). Se retiraron de las tablas base
+  donde el WIP los había puesto (ajolote en tierra, cabra de noche).
+  XP 1/2, la cabra suelta cordero crudo.
+- **B1 — Altura:** se mantiene el mundo de **128 bloques** (Y −64..+63),
+  `SCHEMA_VERSION` 6 sin migración; mismo veredicto que la F22 A1, ahora
+  con los datos de la fase (generación 22.5 ms/chunk de mediana, p95 37.7).
+
+### Tests de la fase
+
+- `tests/unit-fase23.js` (**60 checks**): IDs y sincronía cliente, luz de
+  las bayas, generación de musgo/bayas/azalea, proyectil y empuje del
+  breeze, trim (wire, `matchTrim`, inventario), tuff/caliza, ajolote/cabra
+  y veredicto de altura.
+- `tests/audit-fase23.js` (**17 checks**): ningún id > 255, presupuesto de
+  generación, presencia de Lush Caves y tuff/caliza en 121 chunks, empuje
+  sin daño y retrocompatibilidad del `trim`.
 
 ---
 

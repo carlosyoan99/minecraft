@@ -6,7 +6,12 @@
 // ============================================================
 const { B, I } = require("./constants-ids.js");
 const { ORE_TIER, PICKAXE_TIER } = require("./constants-progression.js");
-const { isPickaxe, isAxe, isShovel, isSword } = require("./constants-blocks.js");
+const {
+	isPickaxe,
+	isAxe,
+	isShovel,
+	isSword
+} = require("./constants-blocks.js");
 const { isConcrete, isConcretePowder } = require("./constants-ids.js");
 // ============================================================
 // MINERÍA FINA (Fase 6): dureza por bloque y velocidad según
@@ -118,6 +123,7 @@ const BLOCK_HARDNESS = {
 	// Fase 23 (A1): Lush Caves
 	[B.MOSS_BLOCK]: 0.6,
 	[B.GLOW_BERRIES]: 0.1,
+	[B.AZALEA]: 0.1,
 	// Fase 13 (L2/L3): durezas estilo MC — puertas 3 (madera) / 5 (hierro),
 	// escaleras 2 (madera) / 2 (piedra), losas 2, vallas 2, portón 2.
 	[B.OAK_DOOR]: 3.0,
@@ -347,7 +353,8 @@ const BLOCK_CATEGORY = {
 	[B.CALCITE]: "stone",
 	// Fase 23 (A1): Lush Caves
 	[B.MOSS_BLOCK]: "dirt",
-	[B.GLOW_BERRIES]: null
+	[B.GLOW_BERRIES]: null,
+	[B.AZALEA]: null
 };
 const toolCategoryOf = (id) =>
 	isPickaxe(id)

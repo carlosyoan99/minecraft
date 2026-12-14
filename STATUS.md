@@ -6,7 +6,7 @@
 > Este archivo se actualiza al **abrir**, **cerrar** o **cambiar de rumbo**
 > una fase (no es un log histórico: es un panel de control).
 
-**Última actualización:** 2026-12-12
+**Última actualización:** 2026-12-14 (auditoría integral)
 
 ---
 
@@ -14,11 +14,20 @@
 
 | | |
 | --- | --- |
-| **Fase** | **23 — Diferidos de la F22** ([spec](docs/spec/fase23-spec.md)) |
-| **Prerrequisito** | F22 + 22.1 + 22.2 + 22.3 cerradas ✅ |
-| **Trabajo en curso** | Apertura de F23 (rama `fase23-diferidos-f22`). Definir alcance concreto de A1–A5 y B1 según la spec; preparar `unit-fase23.js`/`audit-fase23.js` previstos. |
-| **Bloqueantes** | Ninguno |
-| **Próximo paso** | Revisar `docs/spec/fase23-spec.md` y `TODO.md` (Fase 23) para priorizar primer bloque (A1 Lush Caves recomendado) y cerrar decisiones abiertas de diseño. |
+| **Fase** | **Ninguna abierta — F23 cerrada (2026-12-14)** ([spec](docs/spec/fase23-spec.md)) |
+| **Prerrequisito siguiente** | F23 cerrada ✅ → la F24 (Nether) queda desbloqueada |
+| **Trabajo en curso** | Nada. La rama `fase23-diferidos-f22` tiene la F23 completa: suite 66/66, `audit-fase23` 17/17, `typecheck` limpio, `SCHEMA_VERSION` 6 intacto. |
+| **Bloqueantes** | Ninguno. |
+| **Próximo paso** | Abrir la **F24 — Nether** en su rama. Verificación visual pendiente en navegador: explorar una lush cave, ver el empuje del breeze, craftear un trim y encontrar tuff/caliza. |
+
+> **Fase 23 cerrada (2026-12-14)** — diferidos de la F22: Lush Caves
+> (`MOSS_BLOCK` 123, `GLOW_BERRIES` 124, `AZALEA` 125; IDs renumerados
+> porque 200/201 chocaban con las herramientas y el chunk es `Uint8Array`),
+> Breeze con bola de viento (empuja, sin daño), Armor Trims sin NBT
+> (`trim` opcional del `ItemStack`, 5 tintes), Tuff/Caliza con icono y
+> catálogo creativo, ajolote (agua de cueva frondosa) y cabra (montaña,
+> embiste) y veredicto de altura: **se mantiene 128 bloques**.
+> Detalle: [`fase23-spec.md`](docs/spec/fase23-spec.md) §6.
 
 > **Subfases 22.x cerradas (2026-08-23/24)**
 > - **22.1 — Tooling**: CI bloqueante, Dependabot, madge/knip, stats.js+F3 GPU.
