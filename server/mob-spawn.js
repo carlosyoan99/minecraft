@@ -76,6 +76,7 @@ const SPAWN_TYPES = {
 		"creeper",
 		"skeleton",
 		"spider",
+		"breeze",
 		"cow",
 		"pig",
 		"chicken",

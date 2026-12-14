@@ -244,6 +244,25 @@ function tickBogged(mob, isNight, nearest, dist) {
 	}
 }
 
+// Fase 23 (A2): Breeze — mantiene distancia y dispara cargas de viento
+function tickBreeze(mob, isNight, nearest, dist) {
+	if (nearest && (isNight || dist < 16 || mob.isAggroed())) {
+		mob.state = "chase";
+		if (dist < 8)
+			mob.chase({ x: 2 * mob.x - nearest.x, z: 2 * mob.z - nearest.z }, 0.04);
+		else if (dist > 14) mob.chase(nearest, 0.035);
+		else mob.wander();
+		if (dist >= 8 && dist < 16 && mob.shootCooldown <= 0) {
+			projectiles.shootWindChargeFromMob(mob, nearest);
+			mob.shootCooldown = 2000;
+		}
+		if (mob.shootCooldown > 0) mob.shootCooldown -= (typeof TICK_MS !== 'undefined' ? TICK_MS : 50);
+	} else {
+		mob.state = "idle";
+		mob.wander();
+	}
+}
+
 // ============================================================
 // ENDERMAN (neutral, Fase 21 C2): no agrede por proximidad ni de noche.
 // Es NEUTRO: solo se vuelve hostil si (a) un jugador LO MIRA (los ojos del
@@ -1084,6 +1103,15 @@ function createSpecies(Mob) {
 		}
 	}
 
+	class Breeze extends Mob {
+		constructor(x, y, z) {
+			super("breeze", x, y, z);
+		}
+		tickSpecies(isNight, nearest, dist) {
+			tickBreeze(this, isNight, nearest, dist);
+		}
+	}
+
 	class Enderman extends Mob {
 		constructor(x, y, z) {
 			super("enderman", x, y, z);
@@ -1205,7 +1233,8 @@ function createSpecies(Mob) {
 		bee: Bee,
 		ocelot: Ocelot,
 		creaking: Creaking,
-		bogged: Bogged // Fase 21.5 (D2)
+		bogged: Bogged, // Fase 21.5 (D2)
+		breeze: Breeze
 	};
 
 	// Crea un mob de la clase correcta según el tipo (fábrica tipo→clase).
@@ -1222,6 +1251,7 @@ function createSpecies(Mob) {
 		Spider,
 		Creaking,
 		Bogged, // Fase 21.5 (D2)
+		Breeze,
 		Wolf,
 		Slime,
 		Drowned,

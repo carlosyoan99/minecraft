@@ -117,6 +117,28 @@ function shootPoisonArrow(shooter, target) {
 	if (a) a.poison = true;
 }
 
+// Fase 23 (A2): el Breeze dispara cargas de viento (sin gravedad, ráfaga que empuja)
+function shootWindChargeFromMob(shooter, target) {
+	const dx = target.x - shooter.x;
+	const dy = target.y + 1.2 - (shooter.y + 1.2);
+	const dz = target.z - shooter.z;
+	const dist = Math.max(1, Math.hypot(dx, dy, dz));
+	const vx = (dx / dist) * WIND_SPEED;
+	const vy = (dy / dist) * WIND_SPEED;
+	const vz = (dz / dist) * WIND_SPEED;
+	state.arrows.push({
+		x: shooter.x,
+		y: shooter.y + 1.4,
+		z: shooter.z,
+		vx,
+		vy,
+		vz,
+		life: WIND_LIFE_MS,
+		from: shooter.id,
+		kind: "wind"
+	});
+}
+
 // Fase 12 (Bloque A4): el ahogado arroja tridentes reusando la física de las
 // flechas (misma gravedad, distinta velocidad y daño, kind "trident").
 function shootTrident(shooter, target) {
@@ -532,17 +554,18 @@ module.exports = {
 	WIND_HIT_DIST,
 	WIND_BURST_RADIUS,
 	shootArrow,
-	shootPoisonArrow, // Fase 21.5 (D2): flecha que envenena (Bogged)
+	shootPoisonArrow,
+	shootWindChargeFromMob,
 	shootTrident,
 	throwPlayerTrident,
 	returnPlayerTrident,
 	shootPlayerArrow,
 	returnPlayerArrow,
-	throwWindCharge, // Fase 21.5 (D5)
-	windBurst, // Fase 21.5 (D5): ráfaga que empuja (tests)
+	throwWindCharge,
+	windBurst,
 	tickArrows,
 	arrowSnapshot,
 	setMobDrops,
 	setMobXp,
-	setBroadcastHandler // S1 (Fase 22.3): mob_death en muertes por proyectil
+	setBroadcastHandler
 };
