@@ -53,7 +53,8 @@ independiente y testeable en Node (los tests requieren los módulos sin red).
 
 | Módulo | Responsabilidad | Depende de |
 |---|---|---|
-| `constants.js` | Constantes (IDs de bloques/ítems `B`/`I`, física, mundo), `worldPaths` mutable, curva XP, minería, franjas día/noche MC (C-1) | — |
+| `constants.js` | **Fachada (Fase 23):** re-exporta los módulos `constants-world/ids/blocks/mining/gear/progression/mobs.js` y los alias `worldPaths`; el API es el mismo de antes | los 7 hijos |
+| `constants-world/ids/blocks/mining/gear/progression/mobs.js` | Constantes por dominio: mundo/física, `B`/`I` y helpers, predicados de bloques, minería, herramientas/armadura, XP y catálogos, colores/especies de mobs (Fase 23) | entre sí (sin ciclos) |
 | `state.js` | Estado compartido: chunks, players, furnaces, chests, crops, mobs, arrows, dirtyChunks, timeOffset, damageLog | — |
 | `world.js` | Núcleo del mundo: clases `World`/`Chunk` (**POO F13**), `getBlock`/`setBlock`, límites (`DESIGN_OFFSET`, mundo de 128 bloques Y ∈ −64..+63, Fase 15 D5), serialización y `ensureChunksAround`. La generación vive en `noise.js`/`biomes.js`/`generation.js`/`structures.js` (Fase 18 D-3) | constants, state, chests |
 | `generation.js` | Ruido + `generateChunk` (columnas, cuevas, minerales C-2, árboles, pozos, lagos) — el bloque más pesado de la generación; **RNG determinista por chunk (F20 B4/P4)**: mulberry32 sembrado por semilla+cx,cz (`setChunkRng` para tests) — la generación ya no marca dirty | constants, noise, biomes |
@@ -83,7 +84,10 @@ independiente y testeable en Node (los tests requieren los módulos sin red).
 | `actions.js` | Handlers de juego del switch (crafteo, horno, cofre, armadura, cubo/puerta, cama/comida, mobs, agricultura, chat) con hooks de broadcast inyectados (Fase 18 D-1) | constants, state, world, players, crafting, chests, mobs, commands |
 | `timers.js` | Bucle principal (`mainLoop`, tick 20 Hz), trampa del templo, métricas, `biome_update` del jugador (F19.5 A1) y arranque HTTP/WS (`start`) con hooks de broadcast inyectados (Fase 18 D-1) | constants, state, world, players, mobs, crafting, mining, tnt, chunk-fill |
 | `log.js` | Niveles de log uniformes `info`/`warn`/`error` con prefijo `[info]`/`[warn]`/`[error]` (F19.5 E2) — wrapper de `console.*`, única excepción de `noConsole` | — |
-| `net.js` | HTTP + WebSocket, `sendInit`, switch de mensajes (despacha a `actions.js`), broadcast y fachada `start`/`mainLoop` (→ `timers.js`) | todos |
+| `net.js` | HTTP + WebSocket, `sendInit` (payload en `net-init.js`), switch de mensajes (despacha a `actions.js` y `net-handlers.js`), broadcast y fachada `start`/`mainLoop` (→ `timers.js`) | todos |
+| `net-init.js` | Constructor del payload `init` (`buildInitData`) y setter de `worldTime`; `net.js` conserva el wrapper `sendInit` (Fase 23) | constants, state, commands, mobs, fishing |
+| `net-handlers.js` | Handlers `move`/`settings`/`block_action` extraídos del switch, más `sendChunksFragmented`/`placeLifts`; `broadcast`/`broadcastMining` inyectados por setter (Fase 23) | constants, state, world, players, mining, tnt, anticheat |
+| `net-player.js` | Defaults del jugador (`playerDefaults`) e inventarios inicial/creativo (`creativeInventory`/`initialInventory`) (Fase 23) | — |
 
 ## El bucle principal (timers.js `mainLoop`)
 

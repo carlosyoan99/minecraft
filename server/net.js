@@ -11,19 +11,8 @@ const WebSocket = require("ws");
 const path = require("node:path");
 const { v4: uuidv4 } = require("uuid");
 const constants = require("./constants.js");
-const {
-	VIEW_DISTANCE_CHUNKS,
-	SPAWN_GRACE_MS,
-	MAX_CONNECTIONS,
-	MAX_MSG_RATE,
-	MAX_ACTION_RATE,
-	MAX_MSG_BYTES,
-	B,
-	NOT_MINEABLE,
-	isSolidBlock,
-	xpToNext,
-	xpIntoLevel
-} = constants;
+const { MAX_CONNECTIONS, MAX_MSG_RATE, MAX_ACTION_RATE, MAX_MSG_BYTES } =
+	constants;
 /** @type {any} state — imported from unchecked module */
 const state = require("./state.js");
 /** @type {any} — World prototype methods added dynamically (not inferred by tsc) */
@@ -31,14 +20,8 @@ const world = require("./world.js");
 const save = require("./save.js");
 /** @type {any} — Player class with Object.assign constructor (not inferred) */
 const playerHelpers = require("./players.js");
-const mobs = require("./mobs.js");
 const commands = require("./commands.js");
-const mining = require("./mining.js");
-const tnt = require("./tnt.js"); // Fase 10 (D2)
 const fishing = require("./fishing.js"); // Fase 21.5 (A1): pesca
-// Fase 18 (D-1): validación del move extraída — coords, void, bordes,
-// sólidos, parábola del salto/hover y ventana de velocidad (anticheat.js).
-const anticheat = require("./anticheat.js");
 // F20 v20.2: rate-limit por conexión en módulo puro (ventanas consecutivas —
 // una ráfaga tras un bloqueo del event loop no se confunde con un flood).
 const { createRateLimit } = require("./ratelimit.js");
@@ -55,15 +38,19 @@ const timers = require("./timers.js");
 // Fase 18 (D-1): handlers de juego del switch extraídos a actions.js (hoja:
 // requiere state/world/crafting/... y recibe los broadcast inyectados).
 const actions = require("./actions.js");
+// Fase 23: defaults de jugador, payload de init y handlers
+// move/settings/block_action extraídos (hojas; ver sus cabeceras).
+const netPlayer = require("./net-player.js");
+const netInit = require("./net-init.js");
+const netHandlers = require("./net-handlers.js");
 
 // Reloj del mundo ajustable (/time set): el día/noche, el ambiente y la IA
 // de mobs siguen al mismo reloj (worldTime), así que el comando afecta a todo.
 const worldTime = () => commands.worldTime(state);
 
-// Fase 16 (C2, SV-3/SEC-3): valida que x/y/z sean números finitos ANTES de
-// usarlos en handlers (extraído a anticheat.js en la Fase 18, D-1; se reexporta
-// aquí porque los handlers del switch lo usan por todo el archivo).
-const { validCoords } = anticheat;
+// Fase 23: los destructure de constantes que solo usaban los handlers
+// extraídos (move/block_action) y el payload de init viven ahora en
+// net-handlers.js/net-init.js/net-player.js; aquí quedan los del switch.
 
 // Distancia máxima (bloques) a la que se ven las grietas de rotura de otro
 // jugador: la misma que el alcance de interacción (7), como en Minecraft el
@@ -77,34 +64,6 @@ const CRACK_VIEW_DISTANCE = 7;
 // resto del radio se rellena progresivamente en mainLoop (chunks_add por
 // lotes), sin bloquear la conexión ni las demás tareas del bucle.
 const INIT_CHUNK_RADIUS = 2;
-// Tamaño del lote de relleno (chunks por tick y jugador): con TICK_MS=50
-// (20 Hz) son ~6×20=120 chunks/s, el radio completo (169) se completa en ~1.5 s.
-const CHUNK_FILL_PER_TICK = 6;
-
-// C6-REN-3 (auditoría 2026-08-11): envía una lista de claves de chunk en
-// LOTES de CHUNK_FILL_PER_TICK repartidos con setImmediate, en vez de un único
-// `chunks_add` gigante (hasta ~441 chunks = ~7,2M de números al ampliar
-// renderDistance a 10) que congelaba el event loop del servidor y la
-// reconstrucción del cliente (Uint8Array.from + escaneo de antorchas por chunk).
-// Cada mensaje es pequeño, el socket se procesa entre lotes y, si se cierra a
-// mitad, el envío se aborta sin lanzar.
-function sendChunksFragmented(ws, keys) {
-	if (ws.readyState !== WebSocket.OPEN || !keys.length) return;
-	const DATA = {};
-	for (const key of keys.slice(0, CHUNK_FILL_PER_TICK))
-		if (state.chunks.has(key)) DATA[key] = Array.from(state.chunks.get(key));
-	if (Object.keys(DATA).length) {
-		try {
-			ws.send(
-				JSON.stringify({ event: "chunks_add", data: { chunkData: DATA } })
-			);
-		} catch {
-			return; // socket cerrado a mitad del envío en lote
-		}
-	}
-	const rest = keys.slice(CHUNK_FILL_PER_TICK);
-	if (rest.length) setImmediate(() => sendChunksFragmented(ws, rest));
-}
 
 function broadcast(event, data, exceptId = null) {
 	const msg = JSON.stringify({ event, data });
@@ -153,93 +112,10 @@ function broadcastMining(player, event, data) {
 
 // Estado inicial completo para un jugador (init). Se reenvía tras un cambio
 // de semilla (set_seed) para que el cliente reciba el mundo del seed elegido.
-// data.seed permite al cliente confirmar que ya tiene el mundo pedido.
+// Fase 23: el payload lo construye net-init.buildInitData; este wrapper
+// conserva el nombre/firma que world-session.js recibe inyectado.
 function sendInit(p) {
-	const chunkData = {};
-	// Fase 7 (auditoría): solo los chunks dentro del radio de render del
-	// jugador (Chebyshev en chunks, como el filtro del cliente en world.js).
-	// Antes se enviaba TODO el mundo en cada conexión: con 795 chunks son
-	// ~13 MB de JSON por jugador, y crece con el mundo y con los jugadores.
-	// Los chunks que faltan llegan con chunks_add al moverse (move handler).
-	const pcx = Math.floor(p.x / constants.CHUNK_SIZE),
-		pcz = Math.floor(p.z / constants.CHUNK_SIZE);
-	for (const [key, data] of state.chunks) {
-		const [cx, cz] = key.split(",").map(Number);
-		if (
-			Math.abs(cx - pcx) <= p.renderDistance &&
-			Math.abs(cz - pcz) <= p.renderDistance
-		)
-			chunkData[key] = Array.from(data);
-	}
-	p.ws.send(
-		JSON.stringify({
-			event: "init",
-			data: {
-				playerId: p.id,
-				name: p.name,
-				chunkData,
-				spawnX: p.x,
-				spawnY: p.y,
-				spawnZ: p.z,
-				dayTime: worldTime(), // reloj del servidor: el cliente extrapola el ciclo visual
-				// Fase 8 (B8): reloj de la luna (ciclo de 8 días) con el offset de
-				// semilla ya aplicado — el cliente lo extrapola igual que el día.
-				moonTime: commands.moonTime(state),
-				mobs: state.mobs.filter((m) => m.alive).map(mobs.mobSnapshot),
-				// Fase 9 (Bloque D): flechas vivas del esqueleto (para que el cliente
-				// las dibuje desde el primer frame, no solo tras el primer broadcast).
-				// Fase 21.5 (A1): también los bobbers de pesca (kind "bobber").
-				arrows: [
-					...state.arrows.map(mobs.arrowSnapshot),
-					...state.bobbers.map(fishing.bobberSnapshot)
-				],
-				inventory: p.inventory,
-				armor: p.armor, // Fase 7: 4 slots (casco, pechera, pantalones, botas)
-				health: p.health,
-				maxHealth: p.maxHealth,
-				// Fase 21.5 (C3): absorción del tótem (corazones dorados del HUD).
-				absorption: p.absorption || 0,
-				xp: p.xp,
-				level: p.level, // Fase 5
-				// Fase 9 (Bloque C): progreso DENTRO del nivel (curva MC no
-				// lineal) para la barra de XP del HUD — el cliente la pinta con
-				// xpInto/xpToNext en vez de la curva lineal antigua.
-				xpInto: xpIntoLevel(p.xp, p.level || 0),
-				xpToNext: xpToNext(p.level || 0),
-				food: p.food,
-				saturation: p.saturation,
-				// Fase 10 (A2): quemadura residual de lava — el cliente pinta la
-				// llamarada si el jugador reconecta ardiendo.
-				burning: (p.fireUntil || 0) > Date.now(),
-				// Fase 21.5 (D2): veneno del Bogged — el HUD lo replica al
-				// reconectar si seguía envenenado.
-				poisoned: (p.poisonUntil || 0) > Date.now(),
-				seed: constants.worldPaths.currentSeed, // Fase 6: semilla activa del mundo
-				// Fase 9 (Bloque B): modo de juego del MUNDO (fijo por mundo). El
-				// cliente lo usa para el HUD, el inventario creativo y el vuelo.
-				gamemode: p.gamemode,
-				// Fase 10 (B1): tamaño del mundo (bloques por lado) para el menú.
-				worldSize: constants.worldPaths.worldSize,
-				// Fase 10 (D4): catálogo completo del picker creativo (bloques,
-				// ítems, herramientas y armadura) — el cliente lo dibuja al pulsar E
-				// en un mundo creative y valida que lo pedido esté en el catálogo.
-				creativeCatalog: [
-					...constants.CREATIVE_ITEMS,
-					...constants.ALL_TOOLS_AND_ARMOR
-				].filter((id, i, a) => a.indexOf(id) === i), // sin duplicados
-				otherPlayers: Array.from(state.players.values())
-					.filter((q) => q.id !== p.id)
-					.map((q) => ({
-						id: q.id,
-						name: q.name,
-						x: q.x,
-						y: q.y,
-						z: q.z,
-						skin: q.skin || "steve" // Fase 17: skin del jugador remoto
-					}))
-			}
-		})
-	);
+	p.ws.send(JSON.stringify({ event: "init", data: netInit.buildInitData(p) }));
 }
 
 // Fase 17 (A5): al cargar un mundo (join_world / set_seed con mundo nuevo) el
@@ -263,14 +139,7 @@ function enterWorld(player) {
 	// se persiste); en survival, vacío (restaurado por B1 si ya jugó antes).
 	player.gamemode = constants.worldPaths.worldGamemode;
 	player.flying = false;
-	player.inventory = new Array(36).fill(null).map((_, i) =>
-		player.gamemode === "creative"
-			? {
-					id: constants.CREATIVE_ITEMS[i % constants.CREATIVE_ITEMS.length],
-					count: 64
-				}
-			: null
-	);
+	player.inventory = netPlayer.initialInventory(player.gamemode);
 	player.craftingGrid = new Array(9).fill(null);
 	player.openFurnace = null;
 	player.openChest = null;
@@ -424,70 +293,18 @@ function handleConnection(ws, req) {
 	// oficial — ver skinFromRequest).
 	const playerSkin = skinFromRequest(req) || "steve";
 	const hostIsOp = constants.OPS.size === 0 && state.players.size === 0;
-	const player = playerHelpers.createPlayer({
-		id: playerId,
-		ws,
-		name: playerName, // Fase 7: nombre visible
-		skin: playerSkin, // Fase 17: skin (Steve por defecto)
-		isOp: hostIsOp || constants.OPS.has(playerName.toLowerCase()),
-		x: spawnX,
-		y: spawnY,
-		z: spawnZ,
-		yaw: 0,
-		pitch: 0,
-		health: 20,
-		maxHealth: 20,
-		// B2 (Fase 8): gracia inicial al entrar (30s sin daño de mobs; la zona
-		// segura del spawn en mobs.js es la otra mitad del fix).
-		spawnGraceUntil: Date.now() + SPAWN_GRACE_MS,
-		xp: 0,
-		level: 0, // Fase 5: experiencia simple / niveles
-		// Fase 9 (Bloque B): modo de juego FIJO por mundo — el jugador entra con
-		// el modo del mundo activo (survival/creative). /gamemode solo lo cambia
-		// en runtime (sin persistir): al reconectar vuelve el modo del mundo.
-		gamemode: constants.worldPaths.worldGamemode,
-		// Fase 9 (Bloque C): vuelo creativo (doble espacio). Solo se usa en
-		// creative; el servidor lo conoce para no penalizar el ascenso sostenido.
-		flying: false,
-		food: 20,
-		saturation: 20,
-		foodAccum: 0,
-		regenAccum: 0,
-		starveAccum: 0,
-		lastMoveTime: 0,
-		renderDistance: VIEW_DISTANCE_CHUNKS, // Fase 7: ajustable por el cliente (settings)
-		inventory: new Array(36).fill(null),
-		selectedSlot: 0,
-		craftingGrid: new Array(9).fill(null),
-		openFurnace: null,
-		openChest: null, // Fase 6: cofre abierto ("x,y,z"), para mover items entre él y el inventario
-		// Fase 21.5 (F4): mochila (Bundle) — 9 slots de inventario portátil.
-		bundle: new Array(9).fill(null),
-		openBundle: false, // true cuando el jugador tiene la UI de la mochila abierta
-		mining: null, // Fase 6: sesión de minería activa (progreso en el bucle principal)
-		// Fase 7: armadura equipada (4 slots; cada pieza con su durabilidad) y
-		// punto de reaparición fijado al dormir en una cama (no se persisten: el
-		// estado del jugador se reinicia al reconectar, como el inventario).
-		armor: { helmet: null, chestplate: null, leggings: null, boots: null },
-		respawnPoint: null,
-		// Fase 7: caída en curso (pico alcanzado y último suelo firme) para el
-		// daño por caída (applyFallDamage en players.js).
-		fallFromY: null,
-		lastGroundY: null,
-		// Fase 8 (mejora anti-cheat): velocidad vertical observada en el último
-		// move (dy/dt con dt mínimo de 50ms), tiempo acumulado en el aire y
-		// velocidad de descenso más rápida de la caída en curso (fallVy). El
-		// anti-cheat de vuelo valida el ascenso contra la parábola del salto y
-		// el daño de caída por velocidad usa fallVy.
-		vyObs: 0, // diagnóstico (última velocidad vertical observada, no se consume)
-		airTimeMs: 0,
-		fallVy: 0,
-		// Fase 16 (C3, SEC-1): ventana deslizante de velocidad horizontal — pares
-		// {t, dist} de los movimientos ACEPTADOS (distancia horizontal desde la
-		// posición anterior). El límite por-move (1.2 bloques) no cazaba ráfagas
-		// sostenidas de ~0.8 bloques a 20/s; esta ventana mide bloques/s reales.
-		speedSamples: []
-	});
+	const player = playerHelpers.createPlayer(
+		netPlayer.playerDefaults({
+			id: playerId,
+			ws,
+			name: playerName,
+			skin: playerSkin,
+			isOp: hostIsOp || constants.OPS.has(playerName.toLowerCase()),
+			x: spawnX,
+			y: spawnY,
+			z: spawnZ
+		})
+	);
 	state.players.set(playerId, player);
 	// Fase 17 (A1): el jugador del menú aún no está en ningún mundo (no recibe
 	// init ni entra en los bucles de juego hasta join_world).
@@ -530,10 +347,7 @@ function handleConnection(ws, req) {
 		// se resetea al entrar y se entrega el inventario creativo completo
 		// (decisión del usuario). El survival restaura el inventario guardado.
 		if (player.gamemode === "creative") {
-			player.inventory = new Array(36).fill(null).map((_, i) => ({
-				id: constants.CREATIVE_ITEMS[i % constants.CREATIVE_ITEMS.length],
-				count: 64
-			}));
+			player.inventory = netPlayer.creativeInventory();
 		}
 		// Fase 17 (B1): restaurar el estado persistido del jugador (survival)
 		// por nombre — inventario, salud/comida, XP y posición.
@@ -663,65 +477,11 @@ function handleConnection(ws, req) {
 			}
 		}
 
-		// Fase 21.5 (B3): ¿el andamio colocado en (x,y,z) queda bajo los pies del
-		// jugador (la celda que ocupa)? Si es la misma celda donde se colocó, al
-		// colocarlo "desde dentro" el jugador se sube encima (escalar el andamio).
-		function placeLifts(p, x, y, z) {
-			return (
-				Math.floor(p.x) === x && Math.floor(p.y) === y && Math.floor(p.z) === z
-			);
-		}
-
 		try {
 			switch (event) {
 				case "move": {
-					// Fase 18 (D-1): toda la validación del move (coords, void, bordes,
-					// sólidos, parábola del salto/hover y ventana de velocidad) vive en
-					// server/anticheat.js. Devuelve null si el move se rechazó (el
-					// teleport de corrección ya se envió) o los valores aceptados.
-					const res = anticheat.handleMove(p, ws, data, {
-						world,
-						constants,
-						isSolidBlock,
-						respawnPlayer: (pl, cause) => playerHelpers.respawnPlayer(pl, cause)
-					});
-					if (!res) break; // move rechazado (teleport enviado por anticheat)
-					const { x, y, z, cx, cz, yaw, pitch, vyObs, nowMs } = res;
-					// Fase 10 (B1): se asignan las coordenadas YA sujetas a los bordes
-					// (cx/cz calculados antes del anti-cheat).
-					// Fase 16 (C3): registrar la muestra horizontal del move aceptado
-					// (distancia desde la última posición aceptada) para la ventana de
-					// velocidad. Se empuja ANTES de sobrescribir p.x/p.z.
-					p.speedSamples.push({
-						t: nowMs,
-						dist: Math.hypot(cx - p.x, cz - p.z)
-					});
-					if (p.speedSamples.length > 100) p.speedSamples.shift();
-					p.x = cx;
-					p.y = y;
-					p.z = cz;
-					p.yaw = yaw || 0;
-					p.pitch = pitch || 0;
-					p.lastMoveTime = nowMs;
-					// Fase 7: daño por caída — el servidor infiere el suelo desde el
-					// mundo y aplica el daño al aterrizar (el agua lo anula; en creative
-					// lo descarta damagePlayer). Fase 8: además usa la velocidad vertical
-					// observada (vyObs) para detectar descensos acelerados que la
-					// trayectoria posicional no reflejaría (un cliente que baja "sin
-					// daño" reportando alturas falsas).
-					playerHelpers.applyFallDamage(p, vyObs);
-					// P1 (auditoría 2026-08-15): ya no se genera la frontera de forma
-					// síncrona aquí (world.ensureChunksAround(cx,cz,2) generaba hasta
-					// ~25 chunks por salto de chunk y congelaba el event loop de todos
-					// los jugadores). La generación progresiva de chunk-fill.js
-					// (fillForPlayers, un lote CHUNK_FILL_PER_TICK por tick, anillos
-					// Chebyshev desde el jugador) cubre todo el radio de render,
-					// frontera incluida, sin picos bloqueantes.
-					broadcast(
-						"player_move",
-						{ id: playerId, name: p.name, x, y, z, yaw: p.yaw, pitch: p.pitch },
-						playerId
-					);
+					// Fase 23: handler extraído a net-handlers.js (fachada intacta).
+					netHandlers.handleMove(p, ws, data, playerId);
 					break;
 				}
 
@@ -763,38 +523,8 @@ function handleConnection(ws, req) {
 				}
 
 				case "settings": {
-					// Fase 7: ajustes que afectan al servidor. Por ahora solo la distancia
-					// de render (2..10 chunks). P1 (auditoría 2026-08-15): al cambiarla NO
-					// se generan los chunks nuevos de golpe (world.ensureChunksAround con
-					// r=10 eran hasta 441 chunks síncronos que congelaban el event loop);
-					// los que falten los genera progresivamente fillForPlayers (chunk-fill).
-					// Aquí solo se REENVÍA lo YA cacheado en estado. P3 (misma auditoría):
-					// al AMPLIAR solo se reenvía la CORONA (anillo prevRd+1..clamped: los
-					// chunks que el cliente descartó al reducir); al reducir se mantiene el
-					// reenvío fragmentado del radio completo (C6-REN-3).
-					const rd = data?.renderDistance;
-					if (typeof rd === "number" && Number.isFinite(rd)) {
-						const clamped = Math.min(10, Math.max(2, Math.round(rd)));
-						if (clamped !== p.renderDistance) {
-							const prevRd = p.renderDistance;
-							p.renderDistance = clamped;
-							const pcx = Math.floor(p.x / constants.CHUNK_SIZE),
-								pcz = Math.floor(p.z / constants.CHUNK_SIZE);
-							// Ampliar → solo la corona (distancia Chebyshev > prevRd);
-							// reducir/igual → todo el radio nuevo fragmentado.
-							const lo = clamped > prevRd ? prevRd + 1 : 0;
-							const keys = [];
-							for (let x = pcx - clamped; x <= pcx + clamped; x++) {
-								for (let z = pcz - clamped; z <= pcz + clamped; z++) {
-									if (Math.max(Math.abs(x - pcx), Math.abs(z - pcz)) < lo)
-										continue;
-									const key = `${x},${z}`;
-									if (state.chunks.has(key)) keys.push(key);
-								}
-							}
-							sendChunksFragmented(p.ws, keys);
-						}
-					}
+					// Fase 23: handler extraído a net-handlers.js (fachada intacta).
+					netHandlers.handleSettings(p, data);
 					break;
 				}
 
@@ -813,121 +543,8 @@ function handleConnection(ws, req) {
 				}
 
 				case "block_action": {
-					const { action, x, y, z, itemId } = data;
-					// C2 (SV-3/SEC-3): solo las acciones CON coordenadas las validan;
-					// `break_cancel` no lleva x/y/z y no debe quedar bloqueado por el
-					// guard (regresión: el cooldown del guard rompía la cancelación).
-					if (action === "break" || action === "place" || action === "ignite") {
-						if (!validCoords(x, y, z)) return;
-						if (Math.hypot(x - p.x, y - p.y, z - p.z) > 7) return;
-					}
-					// Fase 10 (D2): clic derecho sobre un TNT enciende la mecha.
-					if (action === "ignite") {
-						tnt.ignite(x, y, z);
-						break;
-					}
-					if (action === "break") {
-						const block = world.getBlock(x, y, z);
-						// Fase 9 (Bloque C): en creative se pueden romper también el agua y
-						// la lava (colocadas desde el inventario creativo); en survival siguen
-						// siendo irrompibles sin cubo.
-						if (NOT_MINEABLE.has(block) && p.gamemode !== "creative") return;
-						// Creative (/gamemode creative): minería INSTANTÁNEA como en
-						// Minecraft — el bloque se rompe al momento, sin sesión de
-						// progreso ni grietas, y sin desgaste de herramienta ni drops
-						// (finishMining con opts.creative). Se cancela cualquier sesión
-						// previa para que el cliente oculte sus grietas.
-						if (p.gamemode === "creative") {
-							mining.cancelMining(p, broadcastMining);
-							playerHelpers.finishMining(p, x, y, z, block, { creative: true });
-							return;
-						}
-						// Fase 6 (minería fina): iniciar/continuar la sesión de rotura. El
-						// bloque NO se rompe al instante: el progreso avanza en el bucle
-						// principal (dureza del bloque / velocidad de la herramienta) y al
-						// completarse se rompe con drop condicional. Repetir break sobre el
-						// mismo bloque continúa la mina (no reinicia el progreso).
-						if (
-							p.mining &&
-							p.mining.x === x &&
-							p.mining.y === y &&
-							p.mining.z === z
-						)
-							return;
-						mining.startMining(p, x, y, z, block);
-					} else if (action === "break_cancel") {
-						mining.cancelMining(p, broadcastMining);
-					} else if (action === "place") {
-						if (world.getBlock(x, y, z) !== B.AIR) return;
-						const slot = p.inventory[p.selectedSlot];
-						if (!slot || slot.id !== itemId || slot.count < 1) return;
-						// Fase 9 (Bloque C): el agua y la lava solo se colocan en creative
-						// (en survival no hay cubo; el /give las rechaza igualmente).
-						if (
-							(itemId === B.WATER || itemId === B.LAVA) &&
-							p.gamemode !== "creative"
-						)
-							return;
-						// Antorchas: necesitan un bloque sólido adyacente (soporte), como en
-						// Minecraft — no se pueden colocar flotando en el aire. El agua y
-						// otra antorcha no dan soporte (isSolidBlock las excluye).
-						// Fase 21.5 (B2): la linterna usa el mismo soporte (cuelga del techo
-						// o se apoya en el suelo/una pared; sin cadena).
-						if (
-							(itemId === B.TORCH || itemId === B.LANTERN) &&
-							!world.torchSupported(x, y, z)
-						)
-							return;
-						// Fase 13 (L2): puertas y portones ocupan 2 celdas de alto — se
-						// colocan solo si hay hueco arriba (y + 1 libre) y necesitan un
-						// bloque de apoyo debajo (no flotar).
-						if (constants.isDoor(itemId)) {
-							if (world.getBlock(x, y + 1, z) !== B.AIR) return;
-							if (!isSolidBlock(world.getBlock(x, y - 1, z))) return;
-							// F16-04 (auditoría 2026-08-11): solo se consume el ítem si la
-							// colocación REALMENTE se hizo — setBlock devuelve false fuera de
-							// rango (y+1 > +63 en el tope del mundo) y antes el ítem se
-							// restaba igual (un cliente en el límite perdía el bloque sin
-							// colocarlo). Si solo cabe la mitad inferior, se deshace.
-							const bottom = world.setBlock(x, y, z, itemId);
-							const top = world.setBlock(x, y + 1, z, itemId);
-							if (bottom && top) {
-								playerHelpers.removeFromInventory(p, itemId, 1);
-								playerHelpers.sendInventory(p);
-							} else if (bottom) {
-								world.setBlock(x, y, z, B.AIR);
-							}
-							break;
-						}
-						// F16-04 (auditoría 2026-08-11): solo se consume el ítem si
-						// world.setBlock devolvió true (false = wy fuera de −64..63 o
-						// wx/wz fuera de los bordes). Antes el ítem se restaba igual: un
-						// cliente en el límite del mundo perdía el bloque sin colocarlo.
-						if (world.setBlock(x, y, z, itemId)) {
-							playerHelpers.removeFromInventory(p, itemId, 1);
-							playerHelpers.sendInventory(p);
-							// Fase 21.5 (B3): al colocar un andamio donde está el
-							// jugador (bajo sus pies), se le sube un bloque — única
-							// forma de escalar el andamio (es un bloque no sólido; el
-							// cliente lo predice igual). Como en Minecraft simplificado.
-							if (itemId === B.SCAFFOLDING && placeLifts(p, x, y, z)) {
-								p.y += 1;
-								broadcast(
-									"player_move",
-									{
-										id: playerId,
-										name: p.name,
-										x: p.x,
-										y: p.y,
-										z: p.z,
-										yaw: p.yaw,
-										pitch: p.pitch
-									},
-									playerId
-								);
-							}
-						}
-					}
+					// Fase 23: handler extraído a net-handlers.js (fachada intacta).
+					netHandlers.handleBlockAction(p, data, playerId);
 					break;
 				}
 
@@ -1306,6 +923,10 @@ timers.setBroadcastMiningFn(broadcastMining);
 actions.setWorldTimeFn(worldTime);
 actions.setBroadcastFn(broadcast);
 actions.setBroadcastNearFn(broadcastNear);
+// Mismos hooks para los módulos extraídos en la Fase 23.
+netInit.setWorldTimeFn(worldTime);
+netHandlers.setBroadcastFn(broadcast);
+netHandlers.setBroadcastMiningFn(broadcastMining);
 
 // handleConnection y mainLoop se exportan para tests unitarios (unit-red.js usa
 // un ws fake para ejercitar los handlers; unit-metricas.js mide el tick).
