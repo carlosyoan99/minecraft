@@ -9,6 +9,7 @@
 // así que se importa directamente por file:// (itemicons.js importa
 // ./constants.js, que también es ESM puro — sin THREE).
 // ============================================================
+const fs = require("node:fs");
 const path = require("node:path");
 
 let ok = 0;
@@ -145,6 +146,18 @@ const check = (_name, okVal, _extra = "") => {
 		"el icono de la espada de hierro tiene tinta suficiente",
 		pixels(itemicons.itemIconGrid(217)) >= 30,
 		`${pixels(itemicons.itemIconGrid(217))} px`
+	);
+
+	// Regresión (Fase 23): la URL del atlas NO puede llevar `?v=N`. Una data
+	// URL no admite query string y el navegador no cargaba NINGÚN icono.
+	const src = fs.readFileSync(
+		path.join(__dirname, "..", "public", "itemicons.js"),
+		"utf8"
+	);
+	check(
+		"el atlas no añade query string a la data URL",
+		/atlasUrl = canvas\.toDataURL\(\);/.test(src) &&
+			!/toDataURL\(\)\s*\+\s*`\?v=/.test(src)
 	);
 
 	console.log(`${ok} OK, ${fail} FAIL`);
