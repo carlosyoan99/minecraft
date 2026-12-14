@@ -10,8 +10,15 @@ import {
 	qualityPixelRatio,
 	qualityProfile
 } from "./quality.js";
+
 // Fase 19.6 (A2): luz puntual de antorchas (presupuestada, OFF por defecto).
-import { setTorchLight as torchLightSwitch } from "./torchlights.js";
+// Fase 23: torchlights.js REGISTRA aquí su implementación
+// (setTorchLightImpl) en vez de que scene.js la importe: torchlights
+// necesita `scene` de aquí y el import mutuo era un ciclo (madge).
+let torchLightImpl = null;
+export function setTorchLightImpl(fn) {
+	torchLightImpl = fn;
+}
 
 // Re-export de los toggles de la F19.6 para settings.js (que importa de aquí
 // como del resto de ajustes de render): el swap de estilo toon y la luz de
@@ -21,7 +28,7 @@ export function setToonStyle(on) {
 	applyMaterialStyle(scene);
 }
 export function setTorchLight(on) {
-	torchLightSwitch(on);
+	if (torchLightImpl) torchLightImpl(on);
 }
 export { applyMaterialStyle };
 

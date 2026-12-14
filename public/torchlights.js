@@ -14,7 +14,7 @@
 // ============================================================
 import * as THREE from "three";
 import { getTorches } from "./chunkstore.js";
-import { scene } from "./scene.js";
+import { scene, setTorchLightImpl } from "./scene.js"; // Fase 23: registro (sin ciclo)
 import { selectTorchLights, TORCH_LIGHT_BUDGET } from "./torchlogic.js"; // F19.6 (A2): lógica pura
 
 // Presupuesto: número máximo de PointLight activas a la vez (4: suficientes
@@ -38,7 +38,7 @@ export function isTorchLightEnabled() {
 	return enabled;
 }
 
-export function setTorchLight(on) {
+function torchLightSwitch(on) {
 	enabled = !!on;
 	if (enabled) {
 		if (lights.length === 0) {
@@ -64,6 +64,13 @@ export function setTorchLight(on) {
 // antorchas más cercanas al jugador. Coste O(n) sobre el set de antorchas
 // cargado — normal sin antorchas cerca; con un pueblo se itera un puñado.
 // La decisión (qué antorchas, cuántas) es lógica pura de torchlogic.js.
+// Fase 23: scene.setTorchLight (settings.js) delega en esta implementación
+// registrada — antes scene.js importaba de aquí y el grafo era cíclico.
+export function setTorchLight(on) {
+	torchLightSwitch(on);
+}
+setTorchLightImpl(torchLightSwitch);
+
 export function updateTorchLights(px, py, pz) {
 	if (!enabled) return;
 	const chosen = selectTorchLights(

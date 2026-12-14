@@ -25,7 +25,7 @@ import {
 } from "./constants.js";
 import { setUnderwater, updateDayNight } from "./daynight.js";
 import { getHeldItem } from "./hud.js"; // Fase 22 (B2): catalejo
-import { isDoorOpen } from "./network.js"; // Fase 13 (L2): estado local de puertas
+import { isDoorOpen } from "./doorstate.js"; // Fase 13 (L2): estado local de puertas (hoja, Fase 23)
 import { tickFallingLeaves } from "./particles.js"; // F21.5 (E4)
 import { camera, controls, renderer, scene, sun } from "./scene.js";
 import { getSetting, updateCoords } from "./settings.js";

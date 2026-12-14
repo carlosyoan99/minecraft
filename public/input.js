@@ -11,4 +11,9 @@ import "./game-input.js";
 import "./menu-input.js";
 import "./touch.js";
 
-export { onBlockMined } from "./game-input.js";
+// Fase 23: hook de "bloque recién minado" (B7). El registro vive en la HOJA
+// minedhook.js: game-input.js registra (setOnBlockMined) y network.js invoca
+// (notifyBlockMined) sin pasar por este despachador ni por game-input (rompe
+// el ciclo input>game-input>player>network de madge). Aquí solo se re-exporta
+// por compatibilidad con quien importe la fachada.
+export { notifyBlockMined, setOnBlockMined } from "./minedhook.js";

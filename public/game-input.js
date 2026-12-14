@@ -4,7 +4,8 @@
 // re-minado con clic mantenido (F17 B7) y la sesión de minería. El rayo y
 // su telemetría viven en raycast.js (Fase 18, D-8); la pausa/menú (Esc) en
 // menu-input.js; los controles táctiles en touch.js; input.js es el
-// despachador que los importa y re-exporta onBlockMined (network.js).
+// despachador que los importa. El aviso de bloque minado (B7) se registra
+// en la hoja minedhook.js, que network.js invoca sin ciclos.
 // ============================================================
 import { playBreak, playDrink, playEat, playFeed, playPlace } from "./audio.js";
 import { send } from "./connection.js";
@@ -29,6 +30,7 @@ import {
 	WATER
 } from "./constants.js";
 import { toggleDebug } from "./debug.js";
+import { setOnBlockMined } from "./minedhook.js"; // Fase 23: registro del hook B7 (hoja, sin ciclo)
 import { isFlying, move, setFlying } from "./player.js";
 import {
 	miningTrace,
@@ -697,7 +699,7 @@ document.addEventListener("pointerlockchange", () => {
 // Fase 17 (B7): al romperse el bloque en mina (block_update → AIR lo llama
 // desde network.js), si el clic sigue presionado se empieza a minar el
 // bloque siguiente al que se apunta (como en Minecraft).
-export function onBlockMined(x, y, z) {
+function onBlockMined(x, y, z) {
 	if (
 		!miningTarget ||
 		miningTarget.x !== x ||
@@ -713,5 +715,9 @@ export function onBlockMined(x, y, z) {
 	const point = hit.point.clone().addScaledVector(hit.face.normal, -0.5);
 	startMiningAt(Math.floor(point.x), Math.floor(point.y), Math.floor(point.z));
 }
+
+// Fase 23: network.js invoca este hook vía minedhook.notifyBlockMined (el
+// import directo network→input→game-input creaba el ciclo de madge).
+setOnBlockMined(onBlockMined);
 
 renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());

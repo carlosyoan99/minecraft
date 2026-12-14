@@ -69,7 +69,7 @@ carga.
 
 | Módulo | Responsabilidad | Pureza* |
 |---|---|---|
-| `scene.js` | Escena, cámara, renderer, luces (hemi F19.6 A1), `PointerLockControls`, calidad gráfica; re-exporta `setToonStyle`/`setTorchLight` (F19.6) | DOM/THREE |
+| `scene.js` | Escena, cámara, renderer, luces (hemi F19.6 A1), `PointerLockControls`, calidad gráfica; re-exporta `setToonStyle`/`setTorchLight` (F19.6); la luz de antorchas se registra desde `torchlights.js` con `setTorchLightImpl` (Fase 23, sin ciclo) | DOM/THREE |
 | `materialstyle.js` | Material compartido del mundo (`worldMaterial`) y toggle toon lambert↔`MeshToonMaterial` con swap en caliente (F19.6 B) | THREE |
 | `torchlogic.js` | Antorchas a encender por cercanía: `selectTorchLights` + `TORCH_LIGHT_BUDGET` | **puro** |
 | `torchlights.js` | Luz puntual real de antorchas cercanas (pool de `PointLight`) (F19.6 A2) | THREE |
@@ -91,7 +91,9 @@ carga.
 | `mobs.js` | Meshes de mobs y jugadores remotos (grupos de partes) | THREE |
 | `particles.js` | Partículas de romper/colocar (pool de cubitos) | THREE |
 | `player.js` | Física/movimiento del jugador local (predicción), vuelo creativo, sprint, agacharse | THREE |
-| `input.js` | **Despachador de input (Fase 18 D-8):** importa `game-input.js`/`menu-input.js`/`touch.js` y re-exporta `onBlockMined` (network.js) | DOM/THREE |
+| `input.js` | **Despachador de input (Fase 18 D-8):** importa `game-input.js`/`menu-input.js`/`touch.js` y re-exporta el hook de bloque minado desde `minedhook.js` (Fase 23) | DOM/THREE |
+| `minedhook.js` | **Hoja** del hook "bloque recién minado" (F17 B7): `setOnBlockMined`/`notifyBlockMined`; game-input registra y network invoca sin ciclo (Fase 23) | — |
+| `doorstate.js` | **Hoja** del estado de puertas (F13 L2): `isDoorOpen`/`setDoorOpen`/`clearDoorStates`; player lee y network escribe sin el ciclo player↔network (Fase 23) | — |
 | `game-input.js` | Input del juego: teclado (movimiento, hotbar, paneles, F3/F11), ratón (minar/atacar/colocar/pick-block), sesión de minería y re-minado (F17 B7) (Fase 18 D-8) | DOM/THREE |
 | `raycast.js` | Rayo cámara→mundo (bloques + mobs), resaltado del objetivo y telemetría `__mcMiningTrace`/`__mcDebugMining` (Fase 18 D-8) | DOM/THREE |
 | `menu-input.js` | Navegación del menú/pausa (F17 A/C) | DOM |

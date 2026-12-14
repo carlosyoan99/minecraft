@@ -18,10 +18,14 @@ import {
 import { setStoredName, socket } from "./connection.js";
 import { LANTERN, TORCH } from "./constants.js";
 import { initDayNight } from "./daynight.js";
+import { clearDoorStates, setDoorOpen } from "./doorstate.js"; // Fase 23: estado de puertas (hoja)
+import { reloadItemIcons } from "./itemicons.js"; // Fase 19 (E): hot-reload del atlas de iconos
 // Fase 17 (B7): minar con el clic presionado — al romperse el bloque en
 // mina, input.js reinicia la mina sobre el siguiente bloque apuntado.
-import { onBlockMined } from "./input.js";
-import { reloadItemIcons } from "./itemicons.js"; // Fase 19 (E): hot-reload del atlas de iconos
+// Fase 23: hook INVERTIDO — game-input.js registra onBlockMined en la hoja
+// minedhook.js (setOnBlockMined) y aquí solo se invoca; importar input.js
+// cerraba el ciclo input>game-input>player>network (madge).
+import { notifyBlockMined } from "./minedhook.js";
 import {
 	flashMob,
 	mobMeshes,
@@ -79,12 +83,6 @@ import {
 let playerId = null;
 let playerName = "";
 
-// Fase 13 (L2): estado local de puertas/portones (Map "x,y,z" → open). Lo
-// alimenta el broadcast door_state del servidor; lo consulta la física
-// (solidAt en player.js) para la colisión por forma: puerta abierta se
-// atraviesa, cerrada bloquea. No se persiste (efímero, como el servidor).
-const doorStates = new Map();
-
 // Fase 22.3 (R1, CL-1 parcial): reset local al CAER la conexión (antes solo
 // el `init` de la reconexión repoblaba estado). Sin esto, al volver a
 // conectar quedaban abiertos paneles/mochila cuyo servidor ya no conoce y
@@ -93,13 +91,12 @@ const doorStates = new Map();
 // horno/cofre/bundle/libro; el send() que hace toggleBundleUI(false) es
 // no-op con el socket cerrado (send() filtra por readyState).
 socket.addEventListener("close", () => {
-	doorStates.clear();
+	clearDoorStates(); // Fase 23: el Map vive en doorstate.js
 	closePanels();
 });
-// Se registra en el init el estado inicial (door_state se manda al colocar).
-export function isDoorOpen(x, y, z) {
-	return !!doorStates.get(`${x},${y},${z}`);
-}
+// Fase 13 (L2): el estado de puertas vive en doorstate.js (hoja) — este
+// módulo escribe con setDoorOpen/clearDoorStates y player.js lee isDoorOpen
+// de ahí; sin el ciclo player↔network.
 
 // Fase 10 (A2): llamarada del jugador (quemadura residual de lava). El
 // servidor la manda con `fire_state` cuando cambia; el init la replica al
@@ -224,7 +221,7 @@ socket.addEventListener("message", (/** @type {MessageEvent} */ e) => {
 				hideCrackIfAt(data.x, data.y, data.z); // el bloque en mina se rompió
 				// Fase 17 (B7): si el bloque que se estaba minando acaba de romperse
 				// y el clic sigue presionado, input.js empieza a minar el siguiente.
-				if (data.block === 0) onBlockMined(data.x, data.y, data.z);
+				if (data.block === 0) notifyBlockMined(data.x, data.y, data.z);
 				// Fase 7: partículas — romper (sólido → aire) o colocar (aire → bloque).
 				if (prev !== 0 && data.block === 0)
 					spawnBlockBreak(data.x, data.y, data.z, prev);
@@ -433,13 +430,8 @@ socket.addEventListener("message", (/** @type {MessageEvent} */ e) => {
 				// afecta a la colisión local (solidAt). La puerta ocupa 2 celdas:
 				// el estado aplica a la inferior (la que manda el servidor) y a la
 				// superior (se comprueba al clicar/atravesar cualquiera de las dos).
-				if (data.open) {
-					doorStates.set(`${data.x},${data.y},${data.z}`, true);
-					doorStates.set(`${data.x},${data.y + 1},${data.z}`, true);
-				} else {
-					doorStates.delete(`${data.x},${data.y},${data.z}`);
-					doorStates.delete(`${data.x},${data.y + 1},${data.z}`);
-				}
+				setDoorOpen(data.x, data.y, data.z, !!data.open);
+				setDoorOpen(data.x, data.y + 1, data.z, !!data.open);
 				break;
 			case "tnt_fuse": {
 				// Fase 10 (D2/F2): mecha encendida — sonido de chisporroteo y un
