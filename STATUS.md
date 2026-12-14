@@ -16,7 +16,7 @@
 | --- | --- |
 | **Fase** | **Ninguna abierta — F23 cerrada (2026-12-14)** ([spec](docs/spec/fase23-spec.md)) |
 | **Prerrequisito siguiente** | F23 cerrada ✅ → la F24 (Nether) queda desbloqueada |
-| **Trabajo en curso** | Nada. La rama `fase23-diferidos-f22` tiene la F23 completa: suite 66/66, `audit-fase23` 17/17, `typecheck` limpio, `SCHEMA_VERSION` 6 intacto. |
+| **Trabajo en curso** | Nada. La rama `fase23-diferidos-f22` tiene la F23 completa: suite 79/79, `audit-fase23` 17/17, `typecheck` limpio, `SCHEMA_VERSION` 6 intacto. |
 | **Bloqueantes** | Ninguno. |
 | **Próximo paso** | Abrir la **F24 — Nether** en su rama. Verificación visual pendiente en navegador: explorar una lush cave, ver el empuje del breeze, craftear un trim y encontrar tuff/caliza. |
 

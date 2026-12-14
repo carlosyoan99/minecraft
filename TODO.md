@@ -1365,7 +1365,7 @@
 ## Fase 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza (Spec)
 
 > Especificación (la verdad de la fase): [`docs/spec/fase23-spec.md`](docs/spec/fase23-spec.md)
-> **✅ CERRADA (2026-12-14)** — suite **66/66** unitarios, `audit-fase23`
+> **✅ CERRADA (2026-12-14)** — suite **79/79** unitarios, `audit-fase23`
 > 17/17, `typecheck` limpio, `SCHEMA_VERSION` 6 intacto.
 
 - [x] A1 Cuevas frondosas (Lush Caves): `MOSS_BLOCK` (123), `GLOW_BERRIES`
