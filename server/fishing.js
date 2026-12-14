@@ -90,7 +90,7 @@ function reelBobber(player) {
 	const idx = state.bobbers.findIndex((b) => b.playerId === player.id);
 	if (idx === -1) return { caught: null, broke: false };
 	const b = state.bobbers[idx];
-	if (!b || !b.biting) {
+	if (!b?.biting) {
 		state.bobbers.splice(idx, 1);
 		return { caught: null, broke: false };
 	}

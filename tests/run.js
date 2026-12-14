@@ -79,7 +79,21 @@ const UNIT = [
 	"unit-fase21.6.js", // Fase 21.6 (A1/A2): /locate bioma incremental con presupuesto+caché y allowlist de Origin sin bypass de puerto
 	"unit-fase22.js", // Fase 22 (A3-A5/B1-B2): deepslate, raw ores, cobre, amatista, catalejo
 	"unit-fase22.3.js", // Fase 22.3 (L1): linterna fiel — radio por fuente + receta nuggets
-	"unit-fase23.js" // Fase 23: Lush Caves, breeze, trims, tuff/caliza, ajolote/cabra
+	"unit-fase23.js", // Fase 23: Lush Caves, breeze, trims, tuff/caliza, ajolote/cabra
+	// Auditoría 2026-12-14 (tests faltantes, orden de prioridad)
+	"unit-ids-inmutables.js",
+	"unit-save-migracion-ids.js",
+	"unit-net-guards.js",
+	"unit-world-session.js",
+	"unit-save-chunks.js",
+	"unit-commands-permisos.js",
+	"unit-fluidos-invariantes.js",
+	"unit-timers-smoke.js",
+	"unit-proyectiles.js",
+	"unit-estructuras-determinismo.js",
+	"unit-light-propagacion.js",
+	"unit-server-bootstrap.js",
+	"unit-doc-sync.js"
 ];
 const E2E = [
 	// e2e-mascotas va PRIMERO: necesita spawn fresco (el servidor deja de

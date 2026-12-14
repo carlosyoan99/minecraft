@@ -199,7 +199,7 @@ function parseId(tok) {
 function resolveTargets(tok, player, state) {
 	const t = (tok || "").trim();
 	const allPlayers = [...state.players.values()];
-	const playersList = [];
+	const _playersList = [];
 	switch (t) {
 		case "@s":
 			return { players: [player] };
@@ -616,7 +616,7 @@ function executeCommand(player, raw, ctx) {
 			const selIdx = rest.findIndex((a) => a.startsWith("@"));
 			const targetTok = selIdx >= 0 ? rest[selIdx] : "@s";
 			const amountTok =
-				selIdx >= 0 ? rest.find((a, i) => i !== selIdx) : rest[0];
+				selIdx >= 0 ? rest.find((_a, i) => i !== selIdx) : rest[0];
 			const resolved = resolveTargets(targetTok, player, state);
 			if (resolved.mobs || resolved.players.length === 0) {
 				systemMessage(player, "No hay un jugador objetivo válido.");

@@ -87,7 +87,7 @@ async function waitForPageTarget(url) {
 		async () => {
 			try {
 				const res = await httpGet(url);
-				if (!res || res.status !== 200) return null;
+				if (res?.status !== 200) return null;
 				const raw = await new Promise((resolve, reject) => {
 					http
 						.get(url, (r) => {

@@ -98,6 +98,10 @@ Verificado por tests, pero hay que actualizarlas en el mismo cambio:
   `public/skins.js`). Audita `tests/unit-skins.js`.
 - **Regla:** añadir bloque/ítem/herramienta/skin → actualizar AMBOS lados
   y añadir la receta si aplica.
+- **IDs inmutables:** no reutilizar ni reasignar IDs numéricos de
+  bloques/ítems de fases cerradas. Si un ID queda obsoleto, marcarlo como
+  muerto y añadir el reemplazo en un ID nuevo; si hay mundos/guardados que
+  puedan contener el ID viejo, añadir migración al cargar + test.
 - **Formato de guardado:** `SCHEMA_VERSION` (actual 6), archivos por chunk
   en `world/<semilla>/chunks/` + `world/<semilla>/world.json` (+ copia
   `.bak`). La **v6** es el mundo de 128 bloques (Y ∈ −64..+63, chunks

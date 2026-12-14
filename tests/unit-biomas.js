@@ -194,8 +194,8 @@ check(
 // Los árboles usan Math.random global: fijarlo durante la generación NO da
 // un patrón de árboles exacto, así que los checks son de PRESENCIA (≥1
 // bloque del tronco esperado por bioma) en el área -4..4 ya generada.
-let birchLogs = 0,
-	giantSpruceLogs = 0,
+let _birchLogs = 0,
+	_giantSpruceLogs = 0,
 	spruceLogs = 0;
 let birchLogInBirch = 0,
 	giantLogInGiant = 0;
@@ -216,7 +216,7 @@ for (let cx = -4; cx <= 4; cx++) {
 					if (wy < WORLD_MIN_Y || wy > WORLD_MAX_Y) continue;
 					const blk = d[idx(x, wy, z)];
 					if (blk === B.BIRCH_LOG) {
-						birchLogs++;
+						_birchLogs++;
 						if (biome === "birch_forest") birchLogInBirch++;
 					} else if (blk === B.SPRUCE_LOG) {
 						spruceLogs++;

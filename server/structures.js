@@ -591,7 +591,7 @@ function isTrialChest(cx, cz, dx, dz) {
 // (wx, wz). Excava el volumen [floorY, floorY+TRIAL_HEIGHT) bajo el terreno
 // del centro, coloca el VAULT + HEAVY_CORE deterministas y registra los
 // cofres de botín (Trial) una vez con guard en state.chests.
-function placeTrialColumn(data, x, z, wx, wz, trial, height) {
+function placeTrialColumn(data, x, z, wx, wz, trial, _height) {
 	const cx = Math.floor(trial.cx);
 	const cz = Math.floor(trial.cz);
 	const baseY = biomes.getHeight(cx, cz);
