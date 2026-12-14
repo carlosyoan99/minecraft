@@ -1559,9 +1559,12 @@ ICONS[91] = (g, rng) => drawBlockIcon(91, g, rng);
 // no 100-131 (que colisionan con palo, carbón, lingotes...).
 for (let id = 142; id <= 181; id++)
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
-// Fase 21.5 (D4): familia de cobre y tuff (182-188) — cubo con su tesela.
-for (let id = 182; id <= 188; id++)
+// Fase 21.5 (D4): familia de cobre y tuff — cubo con su tesela. El tuff usa
+// el 198 (Fase 23 A4); el 186 quedó como ID muerto y NO se registra.
+for (const id of [182, 183, 184, 185, 187, 188])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
+// Fase 23 (A4): tuff y calcita generados (198-199).
+for (const id of [198, 199]) ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 // Fase 21.5 (D6): jukebox, pintura y note block (189-191) — cubo con su color.
 for (const id of [189, 190, 191])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);

@@ -1552,12 +1552,14 @@ for (const b of [B.CORAL_FAN, B.KELP, B.SEAGRASS]) {
 			constants.isDoor(B.COPPER_DOOR) === true &&
 			constants.BLOCK_HARDNESS[185] === 5.0
 	);
+	// Fase 23 (A4): el ID canónico del tuff es 198 (el 186 de la F21.5 quedó
+	// muerto); pulido y ladrillos siguen en 187/188.
 	check(
 		"D4: tuff — dureza 1.5 (tuff/pulido/ladrillos)",
-		B.TUFF === 186 &&
+		B.TUFF === 198 &&
 			B.POLISHED_TUFF === 187 &&
 			B.TUFF_BRICKS === 188 &&
-			constants.BLOCK_HARDNESS[186] === 1.5 &&
+			constants.BLOCK_HARDNESS[198] === 1.5 &&
 			constants.BLOCK_HARDNESS[187] === 1.5 &&
 			constants.BLOCK_HARDNESS[188] === 1.5
 	);
@@ -1568,18 +1570,16 @@ for (const b of [B.CORAL_FAN, B.KELP, B.SEAGRASS]) {
 			constants.SHAPED_SOLIDS.has(B.COPPER_STAIRS)
 	);
 	// Necesitan pico (categoría stone).
+	// Fase 23 (A4): el tuff (198) sustituye al ID muerto 186 de la F21.5.
+	const FAMILIA_COBRE_TUFF = [182, 183, 184, 185, 198, 187, 188];
 	check(
 		"D4: los 7 bloques requieren pico (canHarvest)",
-		[182, 183, 184, 185, 186, 187, 188].every((id) =>
-			constants.canHarvest(id, "pickaxe")
-		)
+		FAMILIA_COBRE_TUFF.every((id) => constants.canHarvest(id, "pickaxe"))
 	);
 	// Todos aparecen en el creative.
 	check(
 		"D4: los 7 bloques están en CREATIVE_ITEMS",
-		[182, 183, 184, 185, 186, 187, 188].every((id) =>
-			constants.CREATIVE_ITEMS.includes(id)
-		)
+		FAMILIA_COBRE_TUFF.every((id) => constants.CREATIVE_ITEMS.includes(id))
 	);
 	// Cadena de crafteo: escaleras/losa/puerta desde el bloque de cobre,
 	// pulido y ladrillos desde tuff. Los verifica unit-recetas (shape e
@@ -1595,7 +1595,7 @@ for (const b of [B.CORAL_FAN, B.KELP, B.SEAGRASS]) {
 	check(
 		"D4: recetas de tuff (pulido y ladrillos en cadena)",
 		res("polished_tuff")?.id === 187 &&
-			recetas["polished_tuff"]?.ingredients?.["#"] === 186 &&
+			recetas["polished_tuff"]?.ingredients?.["#"] === 198 &&
 			res("tuff_bricks")?.id === 188 &&
 			recetas["tuff_bricks"]?.ingredients?.["#"] === 187
 	);

@@ -379,7 +379,7 @@ export const BLOCK_NAMES = {
 	183: "Escaleras de cobre",
 	184: "Losa de cobre",
 	185: "Puerta de cobre",
-	186: "Tuff",
+	// El tuff vive en el 198 (Fase 23 A4): el 186 quedó como ID muerto.
 	187: "Tuff pulido",
 	188: "Ladrillos de tuff",
 	// Fase 21.5 (D6): jukebox, pintura, note block.

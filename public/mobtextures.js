@@ -93,6 +93,55 @@ export const MOB_PARTS = {
 			{ name: "leg", size: [0.25, 0.75, 0.25], pos: [0.125, 0.375, 0] }
 		]
 	},
+	// Fase 23 (A2): Breeze — silueta humanoide con brazos largos (como MC),
+	// cuerpo de viento azul pálido. (Añadido junto con la especie del servidor
+	// para que MOB_TEXTURES y MOB_COLORS sigan cubriendo el mismo universo.)
+	breeze: {
+		parts: [
+			{ name: "head", size: [0.5, 0.5, 0.5], pos: [0, 1.55, 0] },
+			{ name: "body", size: [0.5, 0.75, 0.25], pos: [0, 1.05, 0] },
+			{ name: "arm", size: [0.2, 0.9, 0.2], pos: [-0.35, 0.98, 0] },
+			{ name: "arm", size: [0.2, 0.9, 0.2], pos: [0.35, 0.98, 0] },
+			{ name: "leg", size: [0.25, 0.75, 0.25], pos: [-0.125, 0.375, 0] },
+			{ name: "leg", size: [0.25, 0.75, 0.25], pos: [0.125, 0.375, 0] }
+		]
+	},
+	// Fase 23 (A5): Ajolote — anfibio pequeño: cuerpo bajo y alargado, cola y
+	// branquias. Pasivo de cuevas frondosas.
+	axolotl: {
+		parts: [
+			{ name: "body", size: [0.35, 0.22, 0.7], pos: [0, 0.15, 0] },
+			{ name: "head", size: [0.35, 0.26, 0.3], pos: [0, 0.18, 0.45] },
+			{ name: "tail", size: [0.16, 0.16, 0.35], pos: [0, 0.15, -0.5] },
+			{ name: "leg", size: [0.1, 0.16, 0.1], pos: [-0.2, 0.08, 0.2] },
+			{ name: "leg", size: [0.1, 0.16, 0.1], pos: [0.2, 0.08, 0.2] },
+			{ name: "leg", size: [0.1, 0.16, 0.1], pos: [-0.2, 0.08, -0.2] },
+			{ name: "leg", size: [0.1, 0.16, 0.1], pos: [0.2, 0.08, -0.2] }
+		]
+	},
+	// Fase 23 (A5): Cabra — cuadrúpedo de montaña con cuernos.
+	goat: {
+		parts: [
+			{ name: "body", size: [0.55, 0.55, 0.9], pos: [0, 0.55, 0] },
+			{ name: "head", size: [0.35, 0.35, 0.4], pos: [0, 0.8, 0.55] },
+			{
+				name: "horn",
+				size: [0.06, 0.3, 0.06],
+				pos: [-0.1, 1.05, 0.5],
+				rot: [0, 0, 0.35]
+			},
+			{
+				name: "horn",
+				size: [0.06, 0.3, 0.06],
+				pos: [0.1, 1.05, 0.5],
+				rot: [0, 0, -0.35]
+			},
+			{ name: "leg", size: [0.14, 0.5, 0.14], pos: [-0.18, 0.25, 0.3] },
+			{ name: "leg", size: [0.14, 0.5, 0.14], pos: [0.18, 0.25, 0.3] },
+			{ name: "leg", size: [0.14, 0.5, 0.14], pos: [-0.18, 0.25, -0.3] },
+			{ name: "leg", size: [0.14, 0.5, 0.14], pos: [0.18, 0.25, -0.3] }
+		]
+	},
 	// Enderman: alto (2.55 bloques), brazos y piernas largos.
 	enderman: {
 		parts: [
@@ -460,6 +509,99 @@ function drawBoggedLeg(ctx, rng) {
 	fill(ctx, BG.boneDark);
 	speckle(ctx, rng, BG.bone, 0.18);
 	speckle(ctx, rng, BG.moss, 0.2);
+}
+
+// --- Fase 23 (A2): BREEZE — viento azul pálido con ojos brillantes ---
+const BZ = {
+	body: "#cfe8f2", // azul muy claro (coincide con MOB_COLORS.breeze)
+	bodyLight: "#eef9ff",
+	bodyDark: "#9dc4d4",
+	eye: "#2f5d78",
+	wind: "#ffffff"
+};
+function drawBreezeHead(ctx, rng) {
+	fill(ctx, BZ.body);
+	speckle(ctx, rng, BZ.bodyLight, 0.18);
+	rect(ctx, 3, 4, 3, 2, BZ.eye); // ojos brillantes
+	rect(ctx, 10, 4, 3, 2, BZ.eye);
+	px(ctx, 4, 4, BZ.wind);
+	px(ctx, 11, 4, BZ.wind);
+	rect(ctx, 5, 9, 6, 2, BZ.bodyDark); // boca entreabierta
+}
+function drawBreezeBody(ctx, rng) {
+	fill(ctx, BZ.bodyDark);
+	// Ráfagas de viento: líneas claras diagonales (sin patrón fijo).
+	for (let y = 1; y < TILE; y += 4) rect(ctx, 0, y, TILE, 1, BZ.body);
+	speckle(ctx, rng, BZ.bodyLight, 0.2);
+}
+function drawBreezeArm(ctx, rng) {
+	fill(ctx, BZ.body);
+	for (let y = 3; y < TILE; y += 5) rect(ctx, 0, y, TILE, 1, BZ.bodyDark);
+	speckle(ctx, rng, BZ.bodyLight, 0.12);
+}
+function drawBreezeLeg(ctx, rng) {
+	fill(ctx, BZ.bodyDark);
+	speckle(ctx, rng, BZ.body, 0.25);
+}
+
+// --- Fase 23 (A5): AJOLOTE — rosa con branquias oscuras ---
+const AX = {
+	body: "#e8a0c8",
+	bodyLight: "#f7c9e2",
+	bodyDark: "#b06f92",
+	gill: "#d94f92",
+	eye: "#2a1a22"
+};
+function drawAxolotlBody(ctx, rng) {
+	fill(ctx, AX.body);
+	speckle(ctx, rng, AX.bodyLight, 0.3);
+	for (let y = 2; y < TILE; y += 5) rect(ctx, 0, y, TILE, 1, AX.bodyDark);
+}
+function drawAxolotlHead(ctx, rng) {
+	fill(ctx, AX.body);
+	speckle(ctx, rng, AX.bodyLight, 0.2);
+	rect(ctx, 2, 5, 2, 2, AX.eye); // ojos
+	rect(ctx, 12, 5, 2, 2, AX.eye);
+	rect(ctx, 6, 10, 4, 1, AX.bodyDark); // boca
+}
+function drawAxolotlTail(ctx, rng) {
+	fill(ctx, AX.bodyDark);
+	speckle(ctx, rng, AX.body, 0.35);
+}
+function drawAxolotlLeg(ctx, rng) {
+	fill(ctx, AX.bodyDark);
+	speckle(ctx, rng, AX.bodyLight, 0.2);
+}
+
+// --- Fase 23 (A5): CABRA — manto pardo y cuernos claros ---
+const GT = {
+	body: "#8a7a6a",
+	bodyLight: "#b3a696",
+	bodyDark: "#5d5145",
+	horn: "#cfc7b4",
+	eye: "#221c16"
+};
+function drawGoatBody(ctx, rng) {
+	fill(ctx, GT.body);
+	speckle(ctx, rng, GT.bodyLight, 0.22);
+	rect(ctx, 0, 6, TILE, 2, GT.bodyDark); // panza
+}
+function drawGoatHead(ctx, rng) {
+	fill(ctx, GT.body);
+	speckle(ctx, rng, GT.bodyLight, 0.18);
+	rect(ctx, 3, 4, 2, 2, GT.eye);
+	rect(ctx, 11, 4, 2, 2, GT.eye);
+	rect(ctx, 6, 9, 4, 2, GT.bodyDark); // hocico
+	px(ctx, 7, 9, GT.bodyLight);
+}
+function drawGoatHorn(ctx, rng) {
+	fill(ctx, GT.horn);
+	speckle(ctx, rng, GT.bodyLight, 0.15);
+	for (let y = 1; y < TILE; y += 4) rect(ctx, 0, y, TILE, 1, GT.bodyDark);
+}
+function drawGoatLeg(ctx, rng) {
+	fill(ctx, GT.bodyDark);
+	speckle(ctx, rng, GT.body, 0.3);
 }
 
 // --- ENDERMAN: negro profundo, ojos morados brillantes ---
@@ -1041,6 +1183,29 @@ const MOB_TEXTURES = {
 		body: drawBoggedBody,
 		arm: drawBoggedArm,
 		leg: drawBoggedLeg
+	},
+	// Fase 23 (A2): Breeze — viento azul pálido (especie del servidor).
+	breeze: {
+		head: drawBreezeHead,
+		headSide: plainFill(BZ.body),
+		body: drawBreezeBody,
+		arm: drawBreezeArm,
+		leg: drawBreezeLeg
+	},
+	// Fase 23 (A5): ajolote y cabra (especies del servidor).
+	axolotl: {
+		body: drawAxolotlBody,
+		head: drawAxolotlHead,
+		headSide: plainFill(AX.body),
+		tail: drawAxolotlTail,
+		leg: drawAxolotlLeg
+	},
+	goat: {
+		body: drawGoatBody,
+		head: drawGoatHead,
+		headSide: plainFill(GT.body),
+		horn: drawGoatHorn,
+		leg: drawGoatLeg
 	}
 };
 

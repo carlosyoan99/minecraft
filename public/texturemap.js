@@ -183,7 +183,7 @@ const BLOCK_TEX = {
 	183: { all: 180 }, // escaleras de cobre
 	184: { all: 181 }, // losa de cobre
 	185: { all: 182 }, // puerta de cobre
-	186: { all: 183 }, // tuff
+	// 186 (tuff) quedó muerto: el tuff usa el 198, más abajo.
 	187: { all: 184 }, // tuff pulido
 	188: { all: 185 }, // ladrillos de tuff
 	// Fase 21.5 (D6): jukebox, pintura, note block.
