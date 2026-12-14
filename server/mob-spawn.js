@@ -70,13 +70,14 @@ const MOB_TOTAL = 30;
 // forest|plains|mountain (los ríos/océanos no son bioma: se detectan como
 // columna de agua con columnFloorY y se asocian al ahogado).
 const SPAWN_TYPES = {
-	day: ["cow", "pig", "chicken", "sheep", "rabbit", "bee"],
+	day: ["cow", "pig", "chicken", "sheep", "rabbit", "bee", "axolotl"],
 	night: [
 		"zombie",
 		"creeper",
 		"skeleton",
 		"spider",
 		"breeze",
+		"goat",
 		"cow",
 		"pig",
 		"chicken",

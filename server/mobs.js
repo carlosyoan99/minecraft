@@ -72,7 +72,10 @@ const projectiles = require("./projectiles.js");
 /** @type {any} */ let tickSlime = () => {};
 /** @type {any} */ let tickDrowned = () => {};
 /** @type {any} */ let tickBee = () => {};
-/** @type {any} */ let tickBogged = () => {}; // Fase 21.5 (D2): Bogged (esqueleto de pantano)
+/** @type {any} */ let tickBogged = () => {}; // Fase 21.5 (D2)
+/** @type {any} */ let tickBreeze = () => {}; // Fase 23 (A2)
+/** @type {any} */ let tickAxolotl = () => {}; // Fase 23 (A5)
+/** @type {any} */ let tickGoat = () => {}; // Fase 23 (A5)
 /** @type {any} */ let splitSlime = () => [];
 
 // Clases y fábricas (asignadas tras createSpecies(Mob) al final del archivo).
@@ -89,10 +92,13 @@ let Zombie,
 	Chicken,
 	Sheep,
 	Rabbit,
-	Frog, // Fase 22 (D1): rana de pantano
+	Frog, // Fase 22 (D1)
 	Bee,
 	Ocelot,
 	Bogged, // Fase 21.5 (D2)
+	Breeze,
+	Axolotl,
+	Goat,
 	MOB_CLASSES,
 	createMob,
 	catNearby,
@@ -641,6 +647,9 @@ class Mob {
 	Bee,
 	Ocelot,
 	Bogged, // Fase 21.5 (D2)
+	Breeze,
+	Axolotl,
+	Goat,
 	MOB_CLASSES,
 	createMob,
 	catNearby,
@@ -661,6 +670,9 @@ class Mob {
 	tickCreeper,
 	tickSkeleton,
 	tickBogged, // Fase 21.5 (D2)
+	tickBreeze,
+	tickAxolotl,
+	tickGoat,
 	tickEnderman,
 	tickPassive,
 	tickOcelot,

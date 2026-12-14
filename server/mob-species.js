@@ -1218,6 +1218,24 @@ function createSpecies(Mob) {
 		}
 	}
 
+	// Fase 23 (A5): ajolote acuático pasivo, cabra hostil que embiste
+	class Axolotl extends Mob {
+		constructor(x, y, z) {
+			super("axolotl", x, y, z);
+		}
+		tickSpecies(isNight, nearest, dist) {
+			tickAxolotl(this, isNight, nearest, dist);
+		}
+	}
+	class Goat extends Mob {
+		constructor(x, y, z) {
+			super("goat", x, y, z);
+		}
+		tickSpecies(isNight, nearest, dist) {
+			tickGoat(this, isNight, nearest, dist);
+		}
+	}
+
 	// Fase 21.5 (F2): Creaking — mob que se congela cuando lo miras.
 	class Creaking extends Mob {
 		constructor(x, y, z) {
@@ -1245,6 +1263,8 @@ function createSpecies(Mob) {
 		sheep: Sheep,
 		rabbit: Rabbit,
 		frog: Frog, // Fase 22 (D1)
+		axolotl: Axolotl,
+		goat: Goat,
 		bee: Bee,
 		ocelot: Ocelot,
 		creaking: Creaking,
@@ -1267,6 +1287,8 @@ function createSpecies(Mob) {
 		Creaking,
 		Bogged, // Fase 21.5 (D2)
 		Breeze,
+		Axolotl,
+		Goat,
 		Wolf,
 		Slime,
 		Drowned,
@@ -1302,6 +1324,9 @@ function createSpecies(Mob) {
 		tickCreeper,
 		tickSkeleton,
 		tickBogged, // Fase 21.5 (D2)
+		tickBreeze,
+		tickAxolotl,
+		tickGoat,
 		tickEnderman,
 		tickPassive,
 		tickChicken,
