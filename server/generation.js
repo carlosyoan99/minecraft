@@ -1012,9 +1012,12 @@ function generateChunk(cx, cz) {
 			// Fase 21.5 (E3): hierba seca en desierto/badlands — corre fuera
 			// de canGrowTree (que exige GRASS); en estos biomas el suelo es
 			// arena/terracota, así que se coloca directamente sobre la superficie.
+			// No colocar sobre agua (charcos decorativos): rompería el invariante
+			// de pond del audit-altura.
 			if (
 				(biome === "desert" || biome === "badlands") &&
-				data[core.idx(x, core.toLocal(height), z)] === B.AIR
+				data[core.idx(x, core.toLocal(height), z)] === B.AIR &&
+				data[core.idx(x, core.toLocal(height - 1), z)] !== B.WATER
 			) {
 				const dry = rand();
 				if (dry < 0.08)
