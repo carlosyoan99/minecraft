@@ -1410,7 +1410,7 @@
 - [x] B1 Generación del Nether (128 bloques, **mismo rango Y=-64..63**):
       piso/techo bedrock, netherrack, cuevas masivas, lagos de lava; sin agua
       (implementado en server/nether-gen.js + tests/unit-fase24.js)
-- [ ] B2 Biomas (2): Nether Wastes y Soul Sand Valley (paleta propia,
+- [x] B2 Biomas (2): Nether Wastes y Soul Sand Valley (paleta propia,
       determinista)
 - [x] C1 Bloques (~15): netherrack, soul sand/soil, glowstone (luz),
       nether bricks, magma block (daña), basalto, blackstone, nylium
