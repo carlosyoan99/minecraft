@@ -1412,10 +1412,11 @@
       (implementado en server/nether-gen.js + tests/unit-fase24.js)
 - [ ] B2 Biomas (2): Nether Wastes y Soul Sand Valley (paleta propia,
       determinista)
-- [ ] C1 Bloques (~15): netherrack, soul sand/soil, glowstone (luz),
+- [x] C1 Bloques (~15): netherrack, soul sand/soil, glowstone (luz),
       nether bricks, magma block (daña), basalto, blackstone, nylium
       (crimson/warped), hongos/raíces, shroomlight (luz) — estáticos;
-      B/I + tesela + receta/icono
+      B/I + tesela + receta/icono (magma daña, soul sand ralentiza,
+      glowstone/shroomlight emiten luz)
 - [ ] D1 Mobs (4): zombified piglin (neutral/dominó), ghast (bolas de
       fuego), blaze (ráfagas), magma cube (división) — IA por especie;
       spawn por bioma del nether
