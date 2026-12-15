@@ -1129,6 +1129,44 @@ function createSpecies(Mob) {
 		}
 	}
 
+	// Fase 24 (D1): mobs del Nether (IA mínima: deambular / perseguir).
+	function tickNetherHostile(mob, isNight, nearest, dist) {
+		if (nearest && dist < 16) mob.chase(nearest);
+		else mob.wander();
+	}
+	class ZombifiedPiglin extends Mob {
+		constructor(x, y, z) {
+			super("zombified_piglin", x, y, z);
+		}
+		tickSpecies(isNight, nearest, dist) {
+			tickNetherHostile(this, isNight, nearest, dist);
+		}
+	}
+	class Ghast extends Mob {
+		constructor(x, y, z) {
+			super("ghast", x, y, z);
+		}
+		tickSpecies(isNight, nearest, dist) {
+			tickNetherHostile(this, isNight, nearest, dist);
+		}
+	}
+	class Blaze extends Mob {
+		constructor(x, y, z) {
+			super("blaze", x, y, z);
+		}
+		tickSpecies(isNight, nearest, dist) {
+			tickNetherHostile(this, isNight, nearest, dist);
+		}
+	}
+	class MagmaCube extends Mob {
+		constructor(x, y, z) {
+			super("magma_cube", x, y, z);
+		}
+		tickSpecies(isNight, nearest, dist) {
+			tickNetherHostile(this, isNight, nearest, dist);
+		}
+	}
+
 	class Enderman extends Mob {
 		constructor(x, y, z) {
 			super("enderman", x, y, z);
@@ -1271,7 +1309,11 @@ function createSpecies(Mob) {
 		ocelot: Ocelot,
 		creaking: Creaking,
 		bogged: Bogged, // Fase 21.5 (D2)
-		breeze: Breeze
+		breeze: Breeze,
+		zombified_piglin: ZombifiedPiglin,
+		ghast: Ghast,
+		blaze: Blaze,
+		magma_cube: MagmaCube
 	};
 
 	// Crea un mob de la clase correcta según el tipo (fábrica tipo→clase).
@@ -1289,6 +1331,10 @@ function createSpecies(Mob) {
 		Creaking,
 		Bogged, // Fase 21.5 (D2)
 		Breeze,
+		ZombifiedPiglin,
+		Ghast,
+		Blaze,
+		MagmaCube,
 		Axolotl,
 		Goat,
 		Wolf,

@@ -287,6 +287,16 @@ function generateChunk(cx, cz, dim = "overworld") {
 		// Fase 24 (B1): el chunk lo construye nether-gen.js; aquí solo se
 		// cachea en la dimensión (misma clave `cx,cz` que el overworld).
 		const data = netherGen.generateNetherChunk(cx, cz);
+		// Fase 24 (D2): cofre de loot en el centro de la fortaleza (si este
+		// chunk contiene el centro de una celda de fortaleza).
+		if (netherGen.fortressCenter(cx * CHUNK_SIZE + 8, cz * CHUNK_SIZE + 8)) {
+			const dimState = state.getDim ? state.getDim("nether") : state;
+			const cx8 = cx * CHUNK_SIZE + 8,
+				cz8 = cz * CHUNK_SIZE + 8;
+			const li = (1 - WORLD_MIN_Y) * CHUNK_SIZE * CHUNK_SIZE + 8 * CHUNK_SIZE + 8;
+			data[li] = B.CHEST;
+			dimState.chests.set(`${cx8},1,${cz8}`, chests.lootSlots());
+		}
 		chunks.set(key, data);
 		return data;
 	}

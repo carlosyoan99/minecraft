@@ -1192,6 +1192,28 @@ const MOB_TEXTURES = {
 		arm: drawBreezeArm,
 		leg: drawBreezeLeg
 	},
+	// Fase 24 (D1): mobs del Nether — reusan siluetas existentes (mínimo).
+	zombified_piglin: {
+		head: drawZombieHead,
+		headSide: plainFill("#8a6a4a"),
+		body: drawZombieBody,
+		arm: drawZombieArm,
+		leg: drawZombieLeg
+	},
+	ghast: {
+		head: drawZombieHead,
+		headSide: plainFill("#f0f0f0"),
+		body: drawZombieBody
+	},
+	blaze: {
+		head: drawCreeperHead,
+		headSide: plainFill("#f0a030"),
+		body: drawCreeperBody,
+		leg: drawCreeperLeg
+	},
+	magma_cube: {
+		body: drawSlimeBody
+	},
 	// Fase 23 (A5): ajolote y cabra (especies del servidor).
 	axolotl: {
 		body: drawAxolotlBody,

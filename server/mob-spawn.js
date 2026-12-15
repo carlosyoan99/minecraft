@@ -172,16 +172,33 @@ function spawnMobs(isNight) {
 	// S1 (Fase 22.3): la cuota usa MOB_TOTAL (antes un literal 30 se
 	// desincronizaría si la constante cambiara).
 	if (state.mobs.length >= MOB_TOTAL || players.size === 0) return [];
+	// Fase 24 (D1): spawn nether — si el jugador activo está en el Nether,
+	// se spawnean mobs del Nether (independiente del ciclo día/noche).
+	let anyPlayer = null;
+	for (const p of players.values()) {
+		if (!p.inMenu) { anyPlayer = p; break; }
+	}
+	if (anyPlayer && anyPlayer.dimension === "nether") {
+		const netherTypes = ["zombified_piglin", "ghast", "blaze", "magma_cube"];
+		const created = [];
+		for (let i = 0; i < 2; i++) {
+			const type = netherTypes[Math.floor(Math.random() * netherTypes.length)];
+			const cx = Math.floor(anyPlayer.x / CHUNK_SIZE);
+			const cz = Math.floor(anyPlayer.z / CHUNK_SIZE);
+			const wx = cx * CHUNK_SIZE + Math.floor(Math.random() * CHUNK_SIZE) + 0.5;
+			const wz = cz * CHUNK_SIZE + Math.floor(Math.random() * CHUNK_SIZE) + 0.5;
+			const wy = Math.round(anyPlayer.y);
+			const m = createMobFn(type, wx, wy, wz);
+			m.dimension = "nether";
+			state.mobs.push(m);
+			created.push(m);
+		}
+		return created;
+	}
 	const types = SPAWN_TYPES[isNight ? "night" : "day"];
 	// S1 (Fase 22.3): el centro de spawn no puede ser un jugador fantasma del
 	// menú (leave_world lo aparca en (0,0,0)) — primer player NO en menú.
-	let anyPlayer = null;
-	for (const p of players.values()) {
-		if (!p.inMenu) {
-			anyPlayer = p;
-			break;
-		}
-	}
+	// anyPlayer ya fue determinado arriba (spawn nether); se reutiliza.
 	if (!anyPlayer) return [];
 	const created = [];
 	for (let i = 0; i < 3; i++) {

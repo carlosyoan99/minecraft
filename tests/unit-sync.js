@@ -297,7 +297,7 @@ check(
 {
 	const m = mobSrc.match(/const MOB_TEXTURES = \{([\s\S]*?)\n\};/);
 	const clientTypes = m
-		? new Set([...m[1].matchAll(/([a-z]+): \{/g)].map((x) => x[1]))
+		? new Set([...m[1].matchAll(/([a-z_]+): \{/g)].map((x) => x[1]))
 		: new Set();
 	const serverTypes = new Set(Object.keys(server.MOB_COLORS));
 	let equal = !!m && clientTypes.size === serverTypes.size;

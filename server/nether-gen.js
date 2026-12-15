@@ -78,6 +78,30 @@ function isCave(wx, wy, wz) {
 	return Math.abs(a) * 0.7 + Math.abs(b) * 0.3 > 0.38;
 }
 
+// Fortaleza del Nether: celdas deterministas de ~16 bloques.
+function fortressCenter(wx, wz) {
+	const cellX = Math.floor(wx / 16);
+	const cellZ = Math.floor(wz / 16);
+	// hash determinista
+	let h = cellX * 73856093 ^ cellZ * 19349663;
+	h = (h >>> 0) % 100;
+	return h < 8; // ~8% de las celdas tienen fortaleza
+}
+
+// ¿Esta columna está dentro del footprint de una fortaleza cercana?
+function inFortress(wx, wz) {
+	for (let dx = -1; dx <= 1; dx++) {
+		for (let dz = -1; dz <= 1; dz++) {
+			const cx = Math.floor((wx + dx * 16) / 16) * 16 + 8;
+			const cz = Math.floor((wz + dz * 16) / 16) * 16 + 8;
+			if (fortressCenter(cx, cz)) {
+				if (Math.abs(wx - cx) <= 4 && Math.abs(wz - cz) <= 4) return true;
+			}
+		}
+	}
+	return false;
+}
+
 // Bioma: Soul Sand Valley donde el ruido de bioma es alto.
 function isSoulSandValley(wx, wz) {
 	return noiseBiome(wx * 0.008, wz * 0.008) > 0.25;
@@ -121,6 +145,14 @@ function generateNetherChunk(cx, cz) {
 					// Soul Sand Valley: suelo de soul sand/soil (patrón por ruido).
 					const n = noiseFine(wx * 0.1, wy * 0.1, wz * 0.1);
 					block = n > 0 ? B.SOUL_SAND : B.SOUL_SOIL;
+				} else if (inFortress(wx, wz)) {
+					// Fortaleza: pasillos de ladrillos del Nether.
+					if (wy <= WORLD_MIN_Y + 3 || wy >= WORLD_MAX_Y - 3) block = B.NETHERRACK;
+					else if (wy === 0 || wy === 1) block = B.NETHER_BRICKS; // suelo
+					else if (wy === 5 || wy === 6) block = B.NETHER_BRICKS; // techo
+					else if (Math.abs(wx % 16 - 8) >= 3 || Math.abs(wz % 16 - 8) >= 3)
+						block = B.NETHER_BRICKS; // paredes
+					else block = B.AIR; // interior hueco
 				} else block = B.NETHERRACK;
 				data[(wy - WORLD_MIN_Y) * CHUNK_SIZE * CHUNK_SIZE + z * CHUNK_SIZE + x] =
 					block;
@@ -132,6 +164,7 @@ function generateNetherChunk(cx, cz) {
 
 module.exports = {
 	generateNetherChunk,
+	fortressCenter,
 	LAVA_LEVEL,
 	ROOF_SOLID,
 	// Test: fuerza a reconstruir el ruido (cambio de semilla en tests).

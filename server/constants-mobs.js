@@ -35,7 +35,12 @@ const MOB_COLORS = {
 	frog: 0x5a7a2a,
 	breeze: 0xb0e0e6,
 	axolotl: 0xe8a0c8,
-	goat: 0x8a7a6a
+	goat: 0x8a7a6a,
+	// Fase 24 (Nether)
+	zombified_piglin: 0x8a6a4a,
+	ghast: 0xf0f0f0,
+	blaze: 0xf0a030,
+	magma_cube: 0xa04a2a
 };
 const HOSTILE = new Set([
 	"zombie",
@@ -48,7 +53,11 @@ const HOSTILE = new Set([
 	"drowned",
 	"creaking",
 	"bogged",
-	"breeze"
+	"breeze",
+	"zombified_piglin",
+	"ghast",
+	"blaze",
+	"magma_cube"
 	// Fase 23 (A5): la cabra NO es hostil — es pasiva y solo embiste cuando
 	// el jugador se le acerca (su tick propio decide el ataque).
 ]);

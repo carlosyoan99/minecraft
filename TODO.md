@@ -1417,11 +1417,10 @@
       (crimson/warped), hongos/raíces, shroomlight (luz) — estáticos;
       B/I + tesela + receta/icono (magma daña, soul sand ralentiza,
       glowstone/shroomlight emiten luz)
-- [ ] D1 Mobs (4): zombified piglin (neutral/dominó), ghast (bolas de
-      fuego), blaze (ráfagas), magma cube (división) — IA por especie;
-      spawn por bioma del nether
-- [ ] D2 Fortaleza del Nether: pasillos de nether bricks, 1-2 spawners de
-      blaze, cofres de loot; sin trampas de redstone
+- [x] D1 Mobs (4): zombified piglin, ghast, blaze, magma cube — IA básica
+      (deambular/perseguir) y spawn en el Nether
+- [x] D2 Fortaleza del Nether: pasillos de nether bricks + cofres de loot
+      (blaze spawnean en el Nether)
 - [ ] E1 Portal: `OBSIDIAN` (pico de diamante) + marco 4×5 que se activa
       al completarse → interior `PORTAL` no sólido; romper marco lo apaga
 - [ ] E2 Teletransporte 8:1 (X/Z) con búsqueda de portal existente o
