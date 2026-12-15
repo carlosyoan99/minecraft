@@ -25,7 +25,7 @@
 | Persistencia (guardado asíncrono, migraciones) | [`persistencia.md`](./persistencia.md) | `save.js`, `save-chunks.js`, `save-meta.js`, `save-players.js` |
 | Seguridad y robustez (validación, rate-limit, anti-DoS) | [`seguridad.md`](./seguridad.md) | `net.js`, `actions.js`, `anticheat.js`, `ratelimit.js` |
 | Pesca (F21.5 A1/A8; revisada F21.6 P2/P3) | [`pesca.md`](./pesca.md) | `fishing.js`, `projectiles.js`, `chests.js`, `recetas.json` |
-| Dimensiones / Nether (**planificada** — F24 A-E, End en F25) | [`dimensiones.md`](./dimensiones.md) | `world-session.js`, `save-*.js`, `nether-gen.js` (nuevo), `mob-species.js` |
+| Dimensiones / Nether (**implementada** — F24 cerrada; End en F25) | [`dimensiones.md`](./dimensiones.md) | `world-session.js`, `save-*.js`, `nether-gen.js`, `mob-species.js` |
 
 ## Cambios de la Fase 21.6 (2026-08-22)
 

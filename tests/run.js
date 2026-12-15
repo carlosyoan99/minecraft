@@ -107,7 +107,8 @@ const E2E = [
 	"e2e-reload.js",
 	"e2e-cofre.js",
 	"e2e-templo.js", // Fase 12 (B1/E5): templo de jungla — trampa de flechas + cofre con loot
-	"e2e-menu.js" // Fase 17 (A1/A5/C1): menú sin SEED — levanta su propio servidor (puerto 3997)
+	"e2e-menu.js", // Fase 17 (A1/A5/C1): menú sin SEED — levanta su propio servidor (puerto 3997)
+	"e2e-dimensiones.js" // Fase 24 (E2): flujo de dimensión (portal + enter_dimension + init nether)
 ];
 // G0.2: auditorías por fase standalone, ejecutables con `node tests/run.js
 // --audit`. Antes esta constante no existía y el modo lanzaba ReferenceError.
@@ -121,7 +122,8 @@ const AUDIT = [
 	"audit-fase20.js", // Fase 20 (rolling release): ratelimit 2-ventanas, MAX_STACK, savePlayersAsync, P4/P7
 	"audit-fase21.js", // Fase 21: pirámide end-to-end (B2), ríos D1, enderman radianes (C2), IA C3
 	"audit-fase22.3.js", // Fase 22.3: CL-2 pausa sin foco, partículas material propio, cabezas B1 (CDP)
-	"audit-fase23.js" // Fase 23: IDs ≤ 255, lush caves, tuff/caliza, breeze y trims
+	"audit-fase23.js", // Fase 23: IDs ≤ 255, lush caves, tuff/caliza, breeze y trims
+	"audit-fase24.js" // Fase 24: Nether — IDs, generación, portal, escala 8:1
 ];
 const args = process.argv.slice(2);
 

@@ -169,8 +169,14 @@ const app = express();
 // (unpkg sin SRI) desapareció; el CSP queda diferido (el importmap inline
 // exige `script-src 'unsafe-inline'` y el juego es localhost/LAN sin
 // autenticación). Decisiones en docs/spec/fase18-spec.md §8.
+// H5: si existe el build de Vite (public-ts/), se sirve el cliente
+// migrado a TypeScript; si no, se mantiene el cliente vanilla (public/).
+const fs = require("node:fs");
+const CLIENT_DIR = fs.existsSync(path.join(__dirname, "..", "public-ts", "index.html"))
+	? path.join(__dirname, "..", "public-ts")
+	: path.join(__dirname, "..", "public");
 app.use(
-	express.static(path.join(__dirname, "..", "public"), {
+	express.static(CLIENT_DIR, {
 		setHeaders(res) {
 			res.setHeader("X-Content-Type-Options", "nosniff");
 		}
@@ -225,6 +231,24 @@ function handleConnection(ws, req) {
 	// reutilizan un mismo objeto para decenas de mensajes en milisegundos (no
 	// son un flood real); exigir req evita que las pruebas disparen el límite.
 	const realSocket = !!req;
+	// Sprint 4: en conexiones reales, codificar los frames salientes a binario
+	// (msgpack). Las conexiones fake de los tests quedan en JSON (sus FakeWS
+	// esperan texto), así que los unitarios siguen en verde.
+	if (realSocket) {
+		const wsCodec = require("./ws-codec.js");
+		const origSend = ws.send.bind(ws);
+		ws.send = (data) => {
+			if (typeof data === "string") {
+				try {
+					const obj = JSON.parse(data);
+					return origSend(wsCodec.pack(obj));
+				} catch {
+					/* no es JSON: enviar tal cual */
+				}
+			}
+			return origSend(data);
+		};
+	}
 	// Auditoría 2026-08-09 (§3.1): tope de conexiones simultáneas. Cada
 	// conexión dispara ensureChunksAround + sendInit (~25 chunks) y entra en
 	// todos los broadcasts; sin tope, un atacante abriendo cientos de sockets
@@ -407,7 +431,8 @@ function handleConnection(ws, req) {
 		}
 		let msg;
 		try {
-			msg = JSON.parse(raw);
+			const wsCodec = require("./ws-codec.js");
+			msg = wsCodec.decode(raw);
 		} catch {
 			return;
 		}

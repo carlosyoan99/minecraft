@@ -14,11 +14,11 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Fase 24 — Nether Update (primera dimensión)** ([spec](docs/spec/fase24-spec.md)) |
-| **Rama** | `fase24-nether` (desde `fase23-diferidos-f22`, F23 cerrada) |
-| **Trabajo en curso** | A0 cerrado (spec v2). Iniciando A1: infraestructura de dimensiones (persistencia/estado aislado por dimensión). |
-| **Bloqueantes** | Ninguno. |
-| **Próximo paso** | A1/A2/A3 (persistencia por dimensión, posiciones por dimensión, protocolo WS) + tests; luego B1 generación Nether. |
+| **Fase** | **(ninguna activa — F24 cerrada 2026-12-15)** |
+| **Rama** | `main` |
+| **Trabajo en curso** | F24 cerrada: E2E de dimensiones (`e2e-dimensiones.js`), auditoría (`audit-fase24.js`), H5 cliente TS+Vite cableado. |
+| **Bloqueantes** | H6 (servidor Rust/Go) bloqueado por falta de toolchain. |
+| **Próximo paso** | Abrir F25 (End Update) o Sprint 2 (persistencia) según roadmap. |
 
 > **Fase 23 cerrada (2026-12-14)** — diferidos de la F22: Lush Caves
 > (`MOSS_BLOCK` 123, `GLOW_BERRIES` 124, `AZALEA` 125; IDs renumerados
@@ -60,6 +60,13 @@
 > 5-30 s, loot fiel, miel 2,4, bambú 2→2, maza consume caída, blast furnace
 > data-driven); suite **63/63** (`unit-fase21.6.js`, 115 checks), E2E 7/7,
 > `--audit` 8/8. Detalle: [`fase21.6-spec.md`](docs/spec/fase21.6-spec.md).
+
+## Plan de optimización y migración (post-F24)
+
+> Guardado como parte de la F24 (ver `docs/spec/fase24-spec.md` §10 y
+> `TODO.md` §H). Orden fijo: Sprint 2 (persistencia) → Sprint 3 (workers) →
+> Sprint 1 (medir) → Sprint 4 (WS binario) → cliente TS/React-Vue+Vite →
+> servidor Rust/Go. No adelanta trabajo de fases futuras.
 
 ## Implementado (fases cerradas y auditadas)
 
@@ -107,8 +114,8 @@ suite **65/65 unitarios**, **E2E 7/7**, `--audit` 9/9 verdes, biome
 | Fase | Spec | Prerrequisito |
 | --- | --- | --- |
 | 23 — Diferidos de la F22 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada ✅ |
-| 24 — Nether Update | [`fase24-spec.md`](docs/spec/fase24-spec.md) | F23 cerrada |
-| 25 — End Update (sin dragón) | [`fase25-spec.md`](docs/spec/fase25-spec.md) | F24 cerrada |
+| 24 — Nether Update | [`fase24-spec.md`](docs/spec/fase24-spec.md) | ✅ Cerrada (2026-12-15) |
+| 25 — End Update (sin dragón) | [`fase25-spec.md`](docs/spec/fase25-spec.md) | F24 cerrada ✅ |
 
 Grafo de dependencias completo: [`DEPENDENCIAS.md`](DEPENDENCIAS.md).
 

@@ -1,6 +1,6 @@
 # Fase 24 — Nether Update (primera dimensión) (Spec)
 
-> **Estado:** `[PROSPECTIVA]`
+> **Estado:** `[COMPLETADA]` (2026-12-15)
 
 > Documento creado a partir de: `docs/Notas del usuario.md` (sección
 > "Dimensiones: Nether y End", 2026-08-15) y la entrevista 2026-08-15
@@ -347,3 +347,34 @@ comercio, NBT, encantamientos/pociones, clima.
 
 **Cambios en esta spec (v1):**
 - 2026-08-15: creación del spec (documento de planificación de la fase 24).
+
+---
+
+## 10. Plan de optimización y migración (post-F24)
+
+> Plan acordado el 2026-12-15 para optimizar/migrar el proyecto antes de
+> seguir con las dimensiones (F25+). Se guarda aquí como parte de la F24.
+> **No adelanta trabajo de fases futuras**: cada ítem se abre como su
+> propia tarea/rama cuando toque. Orden de ejecución (fijo):
+
+1. **Sprint 2 — Persistencia:** migrar la persistencia JSON por chunk a un
+   almacenamiento binario/BD (p. ej. `better-sqlite3`/`sql.js`), manteniendo
+   `SCHEMA_VERSION` 6 y migración retrocompatible; `world/<semilla>/`
+   sigue siendo la raíz. Tests: `unit-persistencia.js` + nuevos.
+2. **Sprint 3 — Workers:** mover la generación de chunks del servidor a
+   `worker_threads` (p. ej. `piscina`) con datos transferibles y fallback
+   síncrono; mantener determinismo por semilla. Tests: `unit-fase24.js`
+   (generación) + nuevos.
+3. **Sprint 1 — Medir:** perfilado base (`node --prof`/`0x`), métricas de
+   tick y generación, establecer presupuestos antes de optimizar más.
+4. **Sprint 4 — Protocolo WS binario:** migrar mensajes WS de JSON a
+   binario (`msgpackr`/`cbor-x`) manteniendo compatibilidad y validación
+   server-side. Tests: `unit-red.js` + nuevos.
+5. **Migrar cliente a TypeScript + (React o Vue, el que dé mejor
+   rendimiento) + Vite:** build step para el cliente, manteniendo sin CDN
+   externos (offline en LAN); migrar módulos `public/*.js` a TS.
+6. **Pasar el servidor a Rust/Go:** reescritura del servidor autoritativo
+   tras cerrar F24/F25 y estabilizar el protocolo.
+
+> Criterio: cada ítem deja la suite unitaria + E2E + `--audit` en verde y
+> `node --check`/`biome` limpios antes del siguiente.

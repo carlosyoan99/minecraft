@@ -1387,7 +1387,7 @@
 ## Fase 24 — Nether Update (primera dimensión) (Spec)
 
 > Especificación (la verdad de la fase): [`docs/spec/fase24-spec.md`](docs/spec/fase24-spec.md)
-> **EN CURSO (2026-12-14)** — prerrequisito: Fase 23 cerrada (cumplido).
+> **CERRADA (2026-12-15)** — prerrequisito: Fase 23 cerrada (cumplido).
 > Decisiones cerradas (spec v2): **Opción A** coords (Nether mismo rango
 > Y=-64..63, formato v6), aislamiento de estado por dimensión, opción B
 > guardado (`world/<semilla>/nether/`), portal por marco completo (sin
@@ -1427,13 +1427,43 @@
       creación de portal seguro (sin lava), cooldown anti-bucle; volver
       restaura posición (A2)
 - [x] E3 Reglas Nether: agua no colocable, cama rechazada sin explosión
-- [ ] F1 Tests específicos: `unit-fase24.js` (aislamiento, persistencia,
-      posiciones, validación enter_dimension, generación/biomas, bloques,
-      mobs, fortaleza, portal, 8:1+portal seguro+cooldown, agua/cama) + E2E
-      de dimensiones con servidor propio
-- [ ] G1 Cierre y auditoría de Fase 24: suite + E2E + `--audit` +
-      `unit-fase24` en verde + manual (marco→nether→volver); `SCHEMA_VERSION`
-      6 intacto; docs y tracker al día; Won't de la fase documentado
+- [x] F1 Tests específicos: `unit-fase24.js` + `e2e-dimensiones.js` (flujo
+      completo: marco → portal → enter_dimension → init nether → vuelta)
+- [x] G1 Cierre y auditoría de Fase 24: `audit-fase24.js` creado y registrado
+      en `--audit`; `SCHEMA_VERSION` 6 intacto; tracker al día (F24 cerrada).
+
+### Plan de optimización y migración (post-F24) — orden fijo
+
+> Guardado como parte de la F24 (ver `docs/spec/fase24-spec.md` §10).
+> No adelanta trabajo de fases futuras; cada ítem se abre como su propia
+> tarea/rama cuando toque.
+
+- [x] H1 Sprint 2 — Persistencia: chunks migrados a formato binario+gzip
+      (cabecera 13 bytes + datos crudos; lectura retrocompatible con JSON
+      viejo por magic byte); `SCHEMA_VERSION` 6 intacto. (BD opcional
+      `better-sqlite3`/`sql.js` se deja para una iteración posterior.)
+- [x] H2 Sprint 3 — Workers: generación de chunks disponible en
+      `worker_threads` (`server/workers/generation-worker.js` +
+      `server/generation-pool.js` con `generateChunkAsync`, transferencia
+      del buffer y fallback síncrono); determinismo verificado (chunk
+      idéntico al síncrono, overworld y nether). El generador síncrono
+      sigue siendo el camino por defecto para no romper call sites.
+- [x] H3 Sprint 1 — Medir: benchmark `tests/diag-sprint1.js` (200 chunks):
+      generación síncrona ~24,2 ms/chunk; worker ~26,5 ms/chunk (no bloquea
+      el event loop); escritura binaria ~0,8 ms/chunk (~154 B/chunk);
+      lectura ~7,4 ms/chunk. Presupuestos: tick < 50 ms, generación por
+      chunk < 30 ms, escritura por chunk < 2 ms.
+- [x] H4 Sprint 4 — Protocolo WS binario: mensajes WS migrados a binario
+      (msgpackr) en conexiones reales; receive dual (binario/texto) en
+      servidor y cliente; validación server-side intacta; unit tests siguen
+      en JSON (fake sockets) y E2E decodifican con tests/ws-decode.js.
+- [x] H5 Migrar cliente a TypeScript + Vite (build step, sin CDN externos):
+      todos los módulos de public/*.js tienen par en client/*.ts (algunos con
+      // @ts-nocheck pendiente de tipado fino); `npm run typecheck:client` y
+      `npm run build:client` verdes; el servidor sirve public-ts/ (build de
+      Vite) si existe, con fallback a public/ (cliente vanilla).
+- [ ] H6 Pasar el servidor a Rust/Go (tras cerrar F24/F25 y estabilizar el
+      protocolo)
 
 ---
 

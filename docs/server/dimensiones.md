@@ -1,13 +1,12 @@
-# Servidor — Mecánica: dimensiones / Nether (F24, planificada)
+# Servidor — Mecánica: dimensiones / Nether (F24, implementada)
 
 > Fichero por mecánica del proyecto. Índice: [`mecanicas.md`](./mecanicas.md).
-> **Estado: PLANIFICADA** — la primera dimensión (Nether) se implementa en
+> **Estado: IMPLEMENTADA** — la primera dimensión (Nether) se implementó en
 > la **Fase 24** (spec [`../spec/fase24-spec.md`](../spec/fase24-spec.md),
 > bloques A-E); la Fase 25 añadirá el End reusando esta infraestructura.
-> Hoy **no existe** ninguna dimensión (todo el mundo es el overworld); este
-> fichero documenta el diseño acordado y queda pendiente de actualizar con
-> la implementación real. Código previsto: `server/world-session.js`,
-> `server/save-*.js`, `server/nether-gen.js` (nuevo), `server/mob-species.js`.
+> El Nether usa el mismo formato v6 (Y = -64..63), persistencia en
+> `world/<semilla>/nether/` y 4 mobs. Código: `server/world-session.js`,
+> `server/save-*.js`, `server/nether-gen.js`, `server/mob-species.js`.
 
 ## Cómo funcionará actualmente (diseño acordado)
 
