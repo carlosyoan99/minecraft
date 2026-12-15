@@ -1,6 +1,6 @@
 # Fase 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza (Spec)
 
-> **Estado:** `[COMPLETADA]` (2026-12-14) — suite **79/79** unitarios,
+> **Estado:** `[COMPLETADA]` (2026-12-14) — suite **80/80** unitarios,
 > `--audit` con `audit-fase23` (17/17), `typecheck` limpio y `SCHEMA_VERSION` 6
 > intacto. Detalle de lo implementado en §6.
 

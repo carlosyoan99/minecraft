@@ -28,6 +28,21 @@ const {
 const state = require("./state.js");
 const _chests = require("./chests.js"); // cofres de loot de las minas abandonadas (Fase 7)
 
+// Fase 24 (A1): acceso por dimensión. Los contenedores (chunks/dirtyChunks)
+// se resuelven por dimensión para permitir overworld/nether simultáneos.
+function dimState(dim = "overworld") {
+	return state.getDim(dim);
+}
+function chunksOf(dim = "overworld") {
+	return dimState(dim).chunks;
+}
+function dirtyOf(dim = "overworld") {
+	return dimState(dim).dirtyChunks;
+}
+function pathsForDim(dim = "overworld") {
+	return constants.worldPathsFor(constants.worldPaths.currentSeed, dim);
+}
+// Compat: alias de módulo (apuntan a overworld). Prefiere chunksOf(dim).
 const { chunks, dirtyChunks } = state;
 // Fase 18 (D-3): ruido, biomas, estructuras y generación extraídos a sus
 // módulos (noise.js, biomes.js, structures.js, generation.js). Este archivo
@@ -101,8 +116,9 @@ function toLocal(wy) {
 // La ruta se lee del holder mutable en tiempo de llamada: si el menú cambia
 // la semilla (save.switchWorld → constants.setWorldSeed), los archivos se
 // escriben/leen en el directorio del mundo activo.
-function chunkFilePath(cx, cz) {
-	return path.join(constants.worldPaths.chunksDir, `${cx}_${cz}.json`);
+function chunkFilePath(cx, cz, dim = "overworld") {
+	const dir = dim === "overworld" ? constants.worldPaths.chunksDir : pathsForDim(dim).chunksDir;
+	return path.join(dir, `${cx}_${cz}.json`);
 }
 
 // Escritura atómica (archivo temporal + renombrado): si el proceso muere
@@ -119,7 +135,7 @@ function atomicWrite(file, data) {
 // no cambia (misma extensión .json); la lectura detecta la cabecera gzip
 // (0x1f 0x8b) y descomprime si procede, así que los mundos viejos en JSON
 // plano se siguen leyendo sin migración (retrocompatible, sin bump de schema).
-function writeChunkFile(key, arr) {
+function writeChunkFile(key, arr, dim = "overworld") {
 	const [cx, cz] = key.split(",").map(Number);
 	// Fase 15 (D5): defensivo — si llega un array del layout viejo (16×64×16,
 	// p. ej. la migración del world.dat legacy), se convierte a v6 antes de
@@ -131,7 +147,9 @@ function writeChunkFile(key, arr) {
 		cz,
 		data: Array.from(arr)
 	});
-	atomicWrite(chunkFilePath(cx, cz), zlib.gzipSync(json));
+	const file = chunkFilePath(cx, cz, dim);
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	atomicWrite(file, zlib.gzipSync(json));
 }
 
 // Lee y valida un archivo de chunk; devuelve el objeto {cx, cz, data} o null
@@ -229,15 +247,15 @@ function migrateV5Chunk(oldData) {
 	return out;
 }
 
-function markChunkDirty(cx, cz) {
-	dirtyChunks.add(`${cx},${cz}`);
+function markChunkDirty(cx, cz, dim = "overworld") {
+	dirtyOf(dim).add(`${cx},${cz}`);
 }
 
 // Recupera un chunk desde su archivo si existe; null si no está guardado o es ilegible.
-function loadChunkFromDisk(cx, cz) {
-	const file = chunkFilePath(cx, cz);
+function loadChunkFromDisk(cx, cz, dim = "overworld") {
+	const file = chunkFilePath(cx, cz, dim);
 	if (!fs.existsSync(file)) return null;
-	const parsed = readChunkFile(file, `chunk ${cx},${cz}`);
+	const parsed = readChunkFile(file, `chunk ${cx},${cz} (${dim})`);
 	return parsed ? Uint8Array.from(parsed.data) : null;
 }
 
@@ -282,11 +300,11 @@ function inBounds(wx, wz) {
 // hojas cortan la liana (break), así que las lianas salen del envés de la
 // copa hacia el suelo, como en Minecraft.
 
-function getBlock(wx, wy, wz) {
+function getBlock(wx, wy, wz, dim = "overworld") {
 	if (wy < WORLD_MIN_Y || wy > WORLD_MAX_Y) return B.AIR;
 	const cx = Math.floor(wx / CHUNK_SIZE),
 		cz = Math.floor(wz / CHUNK_SIZE);
-	const chunk = chunks.get(`${cx},${cz}`);
+	const chunk = chunksOf(dim).get(`${cx},${cz}`);
 	// Si el chunk no está en memoria (no generado o descargado), se trata como
 	// aire hasta que se genere: las rutas de interacción pasan por generateChunk,
 	// que lo recupera de disco, así que nunca se opera sobre un hueco real.
@@ -314,12 +332,12 @@ function getBlock(wx, wy, wz) {
 // decide dentro de la celda. La usan net.js (validación de move) y la
 // física de mobs para no caminar a través de las formas.
 // ============================================================
-function isSolidAt(wx, wy, wz) {
-	const b = getBlock(Math.floor(wx), Math.floor(wy), Math.floor(wz));
+function isSolidAt(wx, wy, wz, dim = "overworld") {
+	const b = getBlock(Math.floor(wx), Math.floor(wy), Math.floor(wz), dim);
 	if (!isSolidBlock(b)) return false;
 	// Puertas/portones: la celda de la puerta es sólida solo si está cerrada.
 	if (isDoor(b)) {
-		const d = state.doors.get(
+		const d = state.getDim(dim).doors.get(
 			`${Math.floor(wx)},${Math.floor(wy)},${Math.floor(wz)}`
 		);
 		return !d?.open;
@@ -515,21 +533,21 @@ function countWaterNeighbors(wx, wy, wz) {
 	return n;
 }
 
-function setBlock(wx, wy, wz, blockId) {
+function setBlock(wx, wy, wz, blockId, dim = "overworld") {
 	if (wy < WORLD_MIN_Y || wy > WORLD_MAX_Y) return false;
 	// Fase 10 (B1): no colocar fuera de los límites del mundo.
 	if (!inBounds(wx, wz)) return false;
 	const cx = Math.floor(wx / CHUNK_SIZE),
 		cz = Math.floor(wz / CHUNK_SIZE);
-	const chunk = generation.generateChunk(cx, cz);
+	const chunk = generation.generateChunk(cx, cz, dim);
 	const x = ((wx % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
 	const z = ((wz % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
 	chunk[idx(x, toLocal(wy), z)] = blockId;
-	markChunkDirty(cx, cz);
+	markChunkDirty(cx, cz, dim);
 	// Fase 10 (D1): después de cambiar el bloque, la gravedad asienta la
 	// columna (la arena/grava de encima cae si perdió el soporte).
-	settleColumn(wx, wy, wz);
-	if (blockChangeHandler) blockChangeHandler(wx, wy, wz, blockId);
+	if (dim === "overworld") settleColumn(wx, wy, wz);
+	if (blockChangeHandler) blockChangeHandler(wx, wy, wz, blockId, dim);
 	return true;
 }
 
@@ -592,23 +610,23 @@ class Chunk {
 	}
 
 	// Carga desde disco; null si no existe o es ilegible.
-	static load(cx, cz) {
-		const data = loadChunkFromDisk(cx, cz);
+	static load(cx, cz, dim = "overworld") {
+		const data = loadChunkFromDisk(cx, cz, dim);
 		return data ? new Chunk(cx, cz, data) : null;
 	}
 
 	// Envuelve el chunk en memoria; null si no está generado.
-	static fromMemory(cx, cz) {
-		const data = chunks.get(`${cx},${cz}`);
+	static fromMemory(cx, cz, dim = "overworld") {
+		const data = chunksOf(dim).get(`${cx},${cz}`);
 		return data ? new Chunk(cx, cz, data) : null;
 	}
 }
 
 // Devuelve el chunk (cx, cz) como objeto Chunk: el de memoria si existe, si
-// no se genera (y se cachea en state.chunks) y se envuelve.
-function getChunk(cx, cz) {
-	const c = Chunk.fromMemory(cx, cz);
-	return c || new Chunk(cx, cz, generation.generateChunk(cx, cz));
+// no se genera (y se cachea en state.chunks/dim) y se envuelve.
+function getChunk(cx, cz, dim = "overworld") {
+	const c = Chunk.fromMemory(cx, cz, dim);
+	return c || new Chunk(cx, cz, generation.generateChunk(cx, cz, dim));
 }
 
 // ============================================================

@@ -164,14 +164,15 @@ function chestSnapshot(chest) {
 	return chest.map((s) => (s ? { ...s } : null));
 }
 
-function restoreChests(entries) {
-	chests.clear();
+function restoreChests(entries, dim = "overworld") {
+	const target = (state.getDim ? state.getDim(dim).chests : chests);
+	target.clear();
 	for (const [k, v] of entries || []) {
 		if (!Array.isArray(v)) continue;
 		// Defensivo: guardados viejos/dañados con menos slots o nulls sueltos.
 		const slots = v.slice(0, CHEST_SLOTS).map((s) => (s ? { ...s } : null));
 		while (slots.length < CHEST_SLOTS) slots.push(null);
-		chests.set(k, slots);
+		target.set(k, slots);
 	}
 }
 

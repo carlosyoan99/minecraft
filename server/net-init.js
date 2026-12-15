@@ -25,6 +25,8 @@ function setWorldTimeFn(/** @type {() => number} */ fn) {
 }
 
 function buildInitData(p) {
+	const dim = p.dimension === "nether" ? "nether" : "overworld";
+	const dimState = state.getDim(dim);
 	const chunkData = {};
 	// Fase 7 (auditoría): solo los chunks dentro del radio de render del
 	// jugador (Chebyshev en chunks, como el filtro del cliente en world.js).
@@ -33,7 +35,7 @@ function buildInitData(p) {
 	// Los chunks que faltan llegan con chunks_add al moverse (move handler).
 	const pcx = Math.floor(p.x / constants.CHUNK_SIZE),
 		pcz = Math.floor(p.z / constants.CHUNK_SIZE);
-	for (const [key, data] of state.chunks) {
+	for (const [key, data] of dimState.chunks) {
 		const [cx, cz] = key.split(",").map(Number);
 		if (
 			Math.abs(cx - pcx) <= p.renderDistance &&
@@ -44,6 +46,7 @@ function buildInitData(p) {
 	return {
 		playerId: p.id,
 		name: p.name,
+		dimension: dim,
 		chunkData,
 		spawnX: p.x,
 		spawnY: p.y,
@@ -52,13 +55,13 @@ function buildInitData(p) {
 		// Fase 8 (B8): reloj de la luna (ciclo de 8 días) con el offset de
 		// semilla ya aplicado — el cliente lo extrapola igual que el día.
 		moonTime: commands.moonTime(state),
-		mobs: state.mobs.filter((m) => m.alive).map(mobs.mobSnapshot),
+		mobs: (dimState.mobs || []).filter((m) => m.alive).map(mobs.mobSnapshot),
 		// Fase 9 (Bloque D): flechas vivas del esqueleto (para que el cliente
 		// las dibuje desde el primer frame, no solo tras el primer broadcast).
 		// Fase 21.5 (A1): también los bobbers de pesca (kind "bobber").
 		arrows: [
-			...state.arrows.map(mobs.arrowSnapshot),
-			...state.bobbers.map(fishing.bobberSnapshot)
+			...(dimState.arrows || []).map(mobs.arrowSnapshot),
+			...(dimState.bobbers || []).map(fishing.bobberSnapshot)
 		],
 		inventory: p.inventory,
 		armor: p.armor, // Fase 7: 4 slots (casco, pechera, pantalones, botas)

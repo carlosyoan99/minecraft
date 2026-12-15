@@ -17,6 +17,7 @@ import {
 	JUMP_SPEED,
 	LAVA,
 	NON_SOLID_PLANTS,
+	PORTAL,
 	SAND,
 	SNOW,
 	SPYGLASS, // Fase 22 (B2): catalejo con zoom
@@ -459,6 +460,18 @@ function animate() {
 				yaw: camera.rotation.y,
 				pitch: camera.rotation.x
 			});
+		}
+
+		// Fase 24 (A3/E2): entrar al portal del Nether al estar dentro del bloque.
+		const feetBlock = getClientBlock(Math.floor(camera.position.x), Math.floor(camera.position.y - 1.6), Math.floor(camera.position.z));
+		const headBlock = getClientBlock(Math.floor(camera.position.x), Math.floor(camera.position.y - 0.6), Math.floor(camera.position.z));
+		if ((feetBlock === PORTAL || headBlock === PORTAL) && !window.__mcPortalSent) {
+			window.__mcPortalSent = true;
+			send("enter_dimension", {});
+			setTimeout(() => { window.__mcPortalSent = false; }, 4000);
+		} else if (feetBlock !== PORTAL && headBlock !== PORTAL) {
+			// permitir reintento cuando sale del portal
+			// (cooldown lo controla el servidor también)
 		}
 	}
 

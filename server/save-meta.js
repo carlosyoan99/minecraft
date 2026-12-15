@@ -25,7 +25,7 @@ const { restoreMobs } = require("./mobs.js");
 const { restoreFurnaces } = require("./crafting.js");
 const { restoreChests } = require("./chests.js");
 
-const { chunks, furnaces, chests } = state;
+const { chunks, furnaces, chests } = state; // compat overworld
 // Atajos a las rutas del mundo ACTIVO (holder mutable de constants.js: la
 // semilla puede cambiar en runtime con switchWorld, y los tests redirigen el
 // I/O a un directorio temporal mutando constants.worldPaths).
@@ -54,10 +54,15 @@ function sanitizeWorldName(raw) {
 }
 
 // Estado global (mobs, hornos, metadatos): pequeño, cabe en un solo archivo.
-function buildMeta() {
-	return {
+// Fase 24 (A1): dim="nether" persiste el estado de esa dimensión en su propia
+// carpeta (seed derivada, mobs/cofres/hornos/timeOffset propios). Overworld
+// conserva también nombre/gamemode/worldSize (propiedades del mundo).
+function buildMeta(dim = "overworld") {
+	const dimState = state.getDim(dim);
+	const meta = {
 		schemaVersion: SCHEMA_VERSION,
 		seed: P.currentSeed,
+		dimension: dim,
 		name: P.worldName || P.currentSeed, // Fase 7: nombre mostrado en el menú de mundos (por defecto, la semilla)
 		// Fase 9 (Bloque B): modo de juego FIJO por mundo. buildMeta lo persiste
 		// en world.json; loadWorld lo restaura (mundos v3 sin el campo → survival).
@@ -65,7 +70,7 @@ function buildMeta() {
 		// Fase 10 (B1): tamaño del mundo en bloques por lado (256/512/1024/8192).
 		worldSize: P.worldSize,
 		lastSaved: new Date().toISOString(),
-		mobs: state.mobs
+		mobs: (dimState.mobs || [])
 			// Fase 18 (C-8): los orbes de XP NO se persisten (se pierden al
 			// reiniciar, como en sesiones cortas del clon — decisión de la spec).
 			.filter((m) => m.alive && m.type !== "xp_orb")
@@ -94,19 +99,28 @@ function buildMeta() {
 					: {}),
 				...(typeof m.slimeSize === "number" ? { slimeSize: m.slimeSize } : {})
 			})),
-		furnaces: Array.from(furnaces.entries()),
-		chests: Array.from(chests.entries()),
+		furnaces: Array.from(dimState.furnaces.entries()),
+		chests: Array.from(dimState.chests.entries()),
 		// Fase 21.6 (D3): discos insertados en jukeboxes ("x,y,z" → {disc}) —
 		// campo aditivo como cofres/hornos: los world.json viejos sin el
 		// campo abren sin jukeboxes activos (SCHEMA_VERSION intacto).
-		jukeboxes: Array.from(state.jukeboxes.entries()),
+		jukeboxes: Array.from(dimState.jukeboxes.entries()),
 		// Fase 9 (Bloque C): estado de crecimiento de los cultivos ("x,y,z" → stage).
-		crops: Array.from(state.crops.entries()),
+		crops: Array.from(dimState.crops.entries()),
 		// Fase 10 (nota del usuario): hora del mundo (timeOffset) persistida —
 		// al reiniciar el servidor el reloj continúa desde donde quedó, y los
 		// mundos nuevos arrancan al amanecer (ver loadWorld).
-		timeOffset: state.timeOffset || 0
+		timeOffset: dimState.timeOffset || 0
 	};
+	if (dim !== "overworld") {
+		// Meta de nether: semilla derivada determinista, sin nombre/gamemode/worldSize
+		// propios del menú (pertenecen al overworld).
+		meta.seed = `${P.currentSeed}:nether`;
+		delete meta.name;
+		delete meta.gamemode;
+		delete meta.worldSize;
+	}
+	return meta;
 }
 
 // ============================================================

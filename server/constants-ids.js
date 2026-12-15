@@ -254,7 +254,30 @@ const B = {
 	// ============================================================
 	MOSS_BLOCK: 123,
 	GLOW_BERRIES: 124,
-	AZALEA: 125
+	AZALEA: 125,
+	// ============================================================
+	// Fase 24 (Nether): bloques base. IDs en huecos libres (<200, no colisionan
+	// con IDs de ítems ni con bloques existentes). No reutilizar IDs cerrados.
+	// ============================================================
+	OBSIDIAN: 67,
+	PORTAL: 68,
+	NETHERRACK: 69,
+	SOUL_SAND: 99,
+	SOUL_SOIL: 100,
+	GLOWSTONE: 101,
+	NETHER_BRICKS: 102,
+	MAGMA_BLOCK: 103,
+	BASALT: 104,
+	BLACKSTONE: 105,
+	CRIMSON_NYLIUM: 106,
+	WARPED_NYLIUM: 107,
+	CRIMSON_FUNGUS: 108,
+	WARPED_FUNGUS: 109,
+	CRIMSON_ROOTS: 110,
+	WARPED_ROOTS: 111,
+	SHROOMLIGHT: 112,
+	NETHER_WART_BLOCK: 113,
+	WARPED_WART_BLOCK: 114
 };
 
 // Fase 21.5 (C4): 16 camas de colores + la cama base (24) comparten

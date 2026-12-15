@@ -413,6 +413,11 @@ export function setWorldMipmaps(on) {
 	applyMipmapsToTexture(waterMaterialUniforms.uMap.value);
 }
 
+export function clearAllWorld() {
+	const keys = chunkKeys();
+	unloadChunks(keys);
+}
+
 export function unloadChunks(keys) {
 	for (const key of keys || []) {
 		removeChunkMesh(key); // libera el tier que tenga (completo o LOD)

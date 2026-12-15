@@ -14,11 +14,11 @@
 
 | | |
 | --- | --- |
-| **Fase** | **Ninguna abierta — F23 cerrada (2026-12-14)** ([spec](docs/spec/fase23-spec.md)) |
-| **Prerrequisito siguiente** | F23 cerrada ✅ → la F24 (Nether) queda desbloqueada |
-| **Trabajo en curso** | Nada. La rama `fase23-diferidos-f22` tiene la F23 completa: suite 79/79, `audit-fase23` 17/17, `typecheck` limpio, `SCHEMA_VERSION` 6 intacto. |
+| **Fase** | **Fase 24 — Nether Update (primera dimensión)** ([spec](docs/spec/fase24-spec.md)) |
+| **Rama** | `fase24-nether` (desde `fase23-diferidos-f22`, F23 cerrada) |
+| **Trabajo en curso** | A0 cerrado (spec v2). Iniciando A1: infraestructura de dimensiones (persistencia/estado aislado por dimensión). |
 | **Bloqueantes** | Ninguno. |
-| **Próximo paso** | Abrir la **F24 — Nether** en su rama. Verificación visual pendiente en navegador: explorar una lush cave, ver el empuje del breeze, craftear un trim y encontrar tuff/caliza. |
+| **Próximo paso** | A1/A2/A3 (persistencia por dimensión, posiciones por dimensión, protocolo WS) + tests; luego B1 generación Nether. |
 
 > **Fase 23 cerrada (2026-12-14)** — diferidos de la F22: Lush Caves
 > (`MOSS_BLOCK` 123, `GLOW_BERRIES` 124, `AZALEA` 125; IDs renumerados

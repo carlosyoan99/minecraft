@@ -288,6 +288,10 @@ export function renameRemotePlayer(id, name) {
 	if (mesh?.userData.nameTag && name) mesh.userData.nameTag.draw(name);
 }
 
+export function clearRemotePlayers() {
+	for (const id of Array.from(remotePlayers.keys())) removeRemotePlayer(id);
+}
+
 export function removeRemotePlayer(id) {
 	const mesh = remotePlayers.get(id);
 	if (mesh) {

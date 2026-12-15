@@ -6,7 +6,7 @@
 // (split por dominio desde constants.js; fachada intacta allí).
 // ============================================================
 const { B, I, isBed } = require("./constants-ids.js");
-const NOT_MINEABLE = new Set([B.AIR, B.BEDROCK, B.WATER, B.LAVA]); // agua/lava no se pueden romper a mano (sin cubo)
+const NOT_MINEABLE = new Set([B.AIR, B.BEDROCK, B.WATER, B.LAVA, B.PORTAL]); // agua/lava no se pueden romper a mano (sin cubo); portal no minable
 // Bloques NO sólidos (Fase 9): cultivos, hierba alta y flores se atraviesan
 // y se rompen al instante (como plantas).
 const NON_SOLID_PLANTS = new Set([
@@ -42,7 +42,12 @@ const NON_SOLID_PLANTS = new Set([
 	// Fase 23 (A1): las bayas luminosas y la azalea son vegetación de Lush
 	// Caves (cross-quad: se atraviesan y se rompen al instante).
 	B.GLOW_BERRIES,
-	B.AZALEA
+	B.AZALEA,
+	// Fase 24 (Nether): vegetación no sólida
+	B.CRIMSON_FUNGUS,
+	B.WARPED_FUNGUS,
+	B.CRIMSON_ROOTS,
+	B.WARPED_ROOTS
 ]);
 // Sólido para física/validación: el agua no es sólida (se nada en ella), la
 // antorcha/cama tampoco (se atraviesan) y las plantas (Fase 9) tampoco.
@@ -71,6 +76,8 @@ const isSolidBlock = (id) =>
 	id !== B.TORCH &&
 	// Fase 21.5 (B2): la linterna no es sólida (se atraviesa, como la antorcha).
 	id !== B.LANTERN &&
+	// Fase 24: portal no sólido (se atraviesa para teletransporte)
+	id !== B.PORTAL &&
 	// Fase 21.5 (C4): las 16 camas de colores + la cama base no son sólidas
 	// (isSolidBlock se define antes que isBed; solo se invoca en runtime).
 	!isBed(id) &&

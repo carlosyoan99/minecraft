@@ -43,6 +43,7 @@ const actions = require("./actions.js");
 const netPlayer = require("./net-player.js");
 const netInit = require("./net-init.js");
 const netHandlers = require("./net-handlers.js");
+const dimensions = require("./dimensions.js");
 
 // Reloj del mundo ajustable (/time set): el día/noche, el ambiente y la IA
 // de mobs siguen al mismo reloj (worldTime), así que el comando afecta a todo.
@@ -65,10 +66,11 @@ const CRACK_VIEW_DISTANCE = 7;
 // lotes), sin bloquear la conexión ni las demás tareas del bucle.
 const INIT_CHUNK_RADIUS = 2;
 
-function broadcast(event, data, exceptId = null) {
+function broadcast(event, data, exceptId = null, dim = null) {
 	const msg = JSON.stringify({ event, data });
 	for (const p of state.players.values()) {
 		if (p.id === exceptId) continue;
+		if (dim && (p.dimension || "overworld") !== dim) continue;
 		if (p.ws.readyState === WebSocket.OPEN) p.ws.send(msg);
 	}
 }
@@ -77,10 +79,11 @@ function broadcast(event, data, exceptId = null) {
 // mundo (los demás no deberían ver ese bloque de cerca). Se usa para la
 // animación de rotura sincronizada: el progreso de la mina llega a todos los
 // que pueden ver el bloque, no solo al minero.
-function broadcastNear(x, y, z, event, data, maxDist = CRACK_VIEW_DISTANCE) {
+function broadcastNear(x, y, z, event, data, maxDist = CRACK_VIEW_DISTANCE, dim = null) {
 	const msg = JSON.stringify({ event, data });
 	for (const p of state.players.values()) {
 		if (p.ws.readyState !== WebSocket.OPEN) continue;
+		if (dim && (p.dimension || "overworld") !== dim) continue;
 		if (Math.hypot(x - p.x, y - p.y, z - p.z) > maxDist) continue;
 		p.ws.send(msg);
 	}
@@ -102,7 +105,7 @@ function broadcastMining(player, event, data) {
 			typeof data?.z !== "number"
 		)
 			return;
-		broadcastNear(data.x, data.y, data.z, event, data);
+		broadcastNear(data.x, data.y, data.z, event, data, CRACK_VIEW_DISTANCE, player?.dimension || null);
 		return;
 	}
 	if (event === "tool_broke" && player?.ws?.readyState === 1) {
@@ -634,6 +637,15 @@ function handleConnection(ws, req) {
 					actions.handleRecipeBook(ws);
 					break;
 				}
+				case "enter_dimension": {
+					// Fase 24 (A3/E2): cambio de dimensión por portal (validado server-side)
+					if (p.inMenu) break;
+					const result = dimensions.enterDimension(p);
+					if (!result.ok) break;
+					sendInit(p);
+					break;
+				}
+
 				case "join_world": {
 					// Fase 17 (A1/A5) + Fase 18 (D-1): elegir/crear el mundo activo
 					// desde el menú (módulo server/world-session.js — cuota

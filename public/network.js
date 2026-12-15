@@ -31,6 +31,7 @@ import {
 	mobMeshes,
 	removeMob,
 	removeRemotePlayer,
+	clearRemotePlayers,
 	renameRemotePlayer,
 	spawnHearts,
 	spawnRemotePlayer,
@@ -72,6 +73,7 @@ import {
 	hasTorchNear, // Fase 14 (M4): luz de antorcha stale al cambiar bloques sólidos
 	hideCrackIfAt,
 	hotReloadTextures,
+	clearAllWorld,
 	loadChunkData,
 	rebuildAffectedChunks,
 	rebuildAround,
@@ -130,9 +132,18 @@ socket.addEventListener("message", (/** @type {MessageEvent} */ e) => {
 		const { event, data } = parsed;
 		switch (event) {
 			case "init": {
+				// Fase 21.6 (D2): parar el disco que pudiera seguir sonando.
+				stopDisc();
+				// Fase 24 (A3): init también se usa como dimension_change. Si ya había
+				// sesión activa, limpiamos mundo/entidades antes de cargar la nueva dim.
+				const reinit = !!playerId;
 				// Fase 21.6 (D2): reconexión/reinit para el disco que pudiera
 				// seguir sonando de la sesión anterior (setInterval huérfano).
-				stopDisc();
+				if (reinit) {
+					clearAllWorld();
+					clearRemotePlayers();
+					clearDoorStates();
+				}
 				playerId = data.playerId;
 				playerName = data.name || playerName;
 				setStoredName(playerName);
@@ -143,7 +154,7 @@ socket.addEventListener("message", (/** @type {MessageEvent} */ e) => {
 				applyHealth(data.health, data.maxHealth, data.absorption);
 				applyXp(data.xp || 0, data.level || 0, data.xpInto, data.xpToNext); // Fase 9 (C): barra con la curva MC
 				applyFood(data.food, data.saturation);
-				updateMobs(data.mobs);
+				updateMobs(data.mobs || []);
 				updateArrows(data.arrows || []); // Fase 9 (D): flechas vivas del esqueleto
 				// Fase 9 (Bloque B): modo de juego del mundo (survival/creative) — lo
 				// refleja el HUD y habilita el vuelo/creativo.
@@ -153,7 +164,7 @@ socket.addEventListener("message", (/** @type {MessageEvent} */ e) => {
 				setFire(!!data.burning); // Fase 10 (A2): reconectando ardiendo
 				setPoison(!!data.poisoned); // Fase 21.5 (D2): reconectando envenenado
 				initDayNight(data.dayTime, data.moonTime); // Fase 8 (B8): + fase lunar
-				for (const p of data.otherPlayers)
+				for (const p of data.otherPlayers || [])
 					spawnRemotePlayer(p.id, p.x, p.y, p.z, p.name, p.skin);
 				// Fase 6: cerrar la pantalla de carga (esperando el init de la semilla
 				// pedida si se cambió de mundo desde el menú)

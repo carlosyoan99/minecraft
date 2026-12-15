@@ -123,13 +123,15 @@ const GROUND_PLANTS = new Set([
 ]);
 
 function finishMining(player, x, y, z, block, opts = {}) {
-	world.setBlock(x, y, z, B.AIR);
+	const dim = (player && player.dimension) || "overworld";
+	const dimState = state.getDim ? state.getDim(dim) : state;
+	world.setBlock(x, y, z, B.AIR, dim);
 	// Fase 17 (B4): romper el bloque de soporte de una planta (hierba/flor)
 	// la destruye también con su drop (survival) — como en Minecraft. El
 	// cambio se replica con el broadcast de setBlock.
-	const aboveId = world.getBlock(x, y + 1, z);
+	const aboveId = world.getBlock(x, y + 1, z, dim);
 	if (GROUND_PLANTS.has(aboveId)) {
-		world.setBlock(x, y + 1, z, B.AIR);
+		world.setBlock(x, y + 1, z, B.AIR, dim);
 		if (!opts.creative) breakPlant(player, x, y + 1, z, aboveId);
 	}
 	// Fase 11 (C): fuente de agua infinita — si se retira un bloque de agua
@@ -137,15 +139,15 @@ function finishMining(player, x, y, z, block, opts = {}) {
 	// fuentes ortogonales adyacentes, se rellena solo (regla de Minecraft:
 	// la 2×2 nunca se agota; para limpiarla hay que colocar un sólido).
 	if (block === B.WATER && world.countWaterNeighbors(x, y, z) >= 2)
-		world.setBlock(x, y, z, B.WATER);
+		world.setBlock(x, y, z, B.WATER, dim);
 	// Cofre roto (Fase 16, B2): en survival su contenido pasa al inventario del
 	// jugador (no hay entidades de item en el suelo — simplificación
 	// documentada; en MC caerían al suelo como ítems recogibles). En creative
 	// el contenido se descarta (como el resto de drops). Se hace ANTES del
 	// camino creative (que no dropea).
 	if (block === B.CHEST) {
-		const slots = state.chests.get(`${x},${y},${z}`);
-		state.chests.delete(`${x},${y},${z}`);
+		const slots = dimState.chests.get(`${x},${y},${z}`);
+		dimState.chests.delete(`${x},${y},${z}`);
 		if (slots && !opts.creative)
 			for (const s of slots)
 				if (s) addToInventory(player, s.id, s.count, s.durability);
@@ -154,9 +156,9 @@ function finishMining(player, x, y, z, block, opts = {}) {
 	// también la superior (2 celdas de alto) y se limpia su estado de
 	// apertura (state.doors).
 	if (isDoor(block)) {
-		state.doors.delete(`${x},${y},${z}`);
-		if (world.getBlock(x, y + 1, z) === block)
-			world.setBlock(x, y + 1, z, B.AIR);
+		dimState.doors.delete(`${x},${y},${z}`);
+		if (world.getBlock(x, y + 1, z, dim) === block)
+			world.setBlock(x, y + 1, z, B.AIR, dim);
 	}
 	// C5 (REN-2): horno roto → se elimina su estado (fuga de memoria y
 	// world.json engordando con hornos huérfanos). El jugador que lo tenía
@@ -165,7 +167,7 @@ function finishMining(player, x, y, z, block, opts = {}) {
 	// suelo — misma simplificación que los drops sueltos).
 	// Fase 21.5 (C1): horno de fundición comparte la misma lógica de limpieza.
 	if (block === B.FURNACE || block === B.BLAST_FURNACE)
-		state.furnaces.delete(`${x},${y},${z}`);
+		dimState.furnaces.delete(`${x},${y},${z}`);
 	// Cama rota: los jugadores que tenían ahí su punto de reaparición vuelven
 	// a reaparecer en el spawn inicial (como en Minecraft).
 	if (isBed(block)) {
@@ -285,6 +287,12 @@ class Player {
 		// net.js contra constants.PLAYER_SKINS). Default defensivo: cualquier
 		// instancia sin skin (tests, restore) tiene una válida.
 		this.skin = fields.skin || "steve";
+		// Fase 24 (A2): dimensión activa y posiciones por dimensión.
+		this.dimension = fields.dimension === "nether" ? "nether" : "overworld";
+		const basePos = { x: fields.x || 0, y: fields.y || 0, z: fields.z || 0, yaw: fields.yaw || 0, pitch: fields.pitch || 0 };
+		this.positions = (fields.positions && typeof fields.positions === "object") ? { ...fields.positions } : {};
+		if (!this.positions.overworld) this.positions.overworld = { ...basePos };
+		if (!this.positions.nether) this.positions.nether = null;
 	}
 
 	// --- Inventario (Fase 13, C3) ---

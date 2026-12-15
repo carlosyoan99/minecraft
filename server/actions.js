@@ -577,7 +577,12 @@ function handleSleep(p, ws, data) {
 		by = data.y,
 		bz = data.z;
 	if (Math.hypot(bx - p.x, by - p.y, bz - p.z) > 7) return;
-	if (!isBed(world.getBlock(bx, by, bz))) return;
+	if (!isBed(world.getBlock(bx, by, bz, p.dimension || "overworld"))) return;
+	// Fase 24 (E3): cama en Nether no explota, se rechaza.
+	if ((p.dimension || "overworld") === "nether") {
+		ws.send(JSON.stringify({ event: "sleep_rejected", data: { reason: "nether" } }));
+		return;
+	}
 	// Fase 18 (C-1): dormir solo en la NOCHE ESTRICTA (fase ≥ duskEnd). Antes
 	// el umbral era DAY_CYCLE_MS/2 (binario 10/10); con las franjas MC la
 	// noche son 7 min de 20 y el atardecer/amanecer no cuentan para dormir.

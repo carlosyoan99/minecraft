@@ -20,7 +20,6 @@ const {
 // Fase 20 B4 (P4): semilla activa del mundo para el RNG determinista por chunk.
 const constants = require("./constants.js");
 const state = require("./state.js");
-const { chunks } = state;
 const chests = require("./chests.js");
 const noise = require("./noise.js");
 const biomes = require("./biomes.js");
@@ -256,7 +255,18 @@ function tuffCalciteAt(wx, y, wz) {
 	return null;
 }
 
-function generateChunk(cx, cz) {
+// ============================================================
+// Fase 24 (B1): GENERADOR DEL NETHER
+// Vive en server/nether-gen.js (módulo propio, sin acoplar a state/world):
+// este archivo solo lo llama cuando la dimensión es "nether". Ver allí las
+// reglas (bedrock piso/techo, netherrack, cuevas masivas, lagos de lava,
+// sin agua) y la semilla derivada `${semilla}:nether`.
+// ============================================================
+const netherGen = require("./nether-gen.js");
+
+function generateChunk(cx, cz, dim = "overworld") {
+	const dimState = state.getDim(dim);
+	const chunks = dimState.chunks;
 	const key = `${cx},${cz}`;
 	if (chunks.has(key)) return chunks.get(key);
 	// Fase 10 (B1): fuera de los bordes → chunk vacío (no se cachea).
@@ -267,11 +277,18 @@ function generateChunk(cx, cz) {
 	// tal cual en vez de regenerarlo: puede tener modificaciones del jugador
 	// (aunque la generación base ya sea determinista, Fase 20 B4/P4).
 	const fromDisk = core.diskLoader
-		? core.diskLoader(cx, cz)
-		: core.loadChunkFromDisk(cx, cz);
+		? core.diskLoader(cx, cz, dim)
+		: core.loadChunkFromDisk(cx, cz, dim);
 	if (fromDisk) {
 		chunks.set(key, fromDisk);
 		return fromDisk;
+	}
+	if (dim === "nether") {
+		// Fase 24 (B1): el chunk lo construye nether-gen.js; aquí solo se
+		// cachea en la dimensión (misma clave `cx,cz` que el overworld).
+		const data = netherGen.generateNetherChunk(cx, cz);
+		chunks.set(key, data);
+		return data;
 	}
 
 	const genT0 = performance.now();

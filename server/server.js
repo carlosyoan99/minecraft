@@ -32,8 +32,8 @@ const mobSpecies = require("./mob-species.js");
 const net = require("./net.js");
 
 // Hooks de broadcast (dependencia world/save/players -> net, rota aquí)
-world.setBlockChangeHandler((x, y, z, block) =>
-	net.broadcast("block_update", { x, y, z, block })
+world.setBlockChangeHandler((x, y, z, block, dim = "overworld") =>
+	net.broadcast("block_update", { x, y, z, block }, null, dim)
 );
 save.setUnloadHandler((keys) => net.broadcast("chunks_unload", { keys }));
 playerHelpers.setBroadcastHandler((event, data) => net.broadcast(event, data));
@@ -96,7 +96,9 @@ save.migrateWorldLayout();
 // (join_world → save.switchWorld). Con SEED (E2E/auditorías) se carga el
 // mundo al arrancar, como siempre.
 if (!MENU_MODE) {
-	const loadResult = save.loadWorld();
+	const loadResult = save.loadWorld("overworld");
+	// Fase 24 (A1): cargar meta/estado del nether si existe (chunks lazy).
+	save.loadWorld("nether");
 	if (loadResult === "rechazo") {
 		log.error(
 			"❌ Arranque abortado: no se pudo abrir el mundo guardado de forma segura (formato más nuevo o datos ilegibles)."
@@ -124,7 +126,7 @@ if (!MENU_MODE) {
 // REN-1 (v20.2): los jugadores también van por lotes asíncronos — con N
 // conectados, escribir todos de golpe en el setInterval bloqueaba el tick.
 setInterval(() => {
-	save.saveWorldAsync();
+	save.saveWorldAsync("overworld"); save.saveWorldAsync("nether");
 	save.savePlayersAsync();
 }, SAVE_INTERVAL_MS);
 setInterval(save.unloadFarChunks, UNLOAD_INTERVAL_MS);
@@ -132,7 +134,7 @@ process.on("SIGINT", () => {
 	// Auditoría 2026-08-15 (F5): se comprueba el resultado del guardado —
 	// si saveWorld() falló (disco lleno/permisos) el error vuelve aquí y no
 	// se sale en silencio con el mundo sin persistir.
-	const ok = save.saveWorld();
+	const ok = save.saveWorld("overworld"); save.saveWorld("nether");
 	for (const p of state.players.values()) save.savePlayer(p);
 	if (!ok)
 		log.error("SIGINT: el guardado final del mundo FALLÓ (pérdida de cambios)");
@@ -142,7 +144,7 @@ process.on("SIGINT", () => {
 // guardado limpio que SIGINT: el mundo queda íntegro, sin esperar al
 // autosave de 30 s. (El autosave periódico ya cubre el caso de un kill -9.)
 process.on("SIGTERM", () => {
-	const ok = save.saveWorld();
+	const ok = save.saveWorld("overworld"); save.saveWorld("nether");
 	for (const p of state.players.values()) save.savePlayer(p);
 	if (!ok)
 		log.error(

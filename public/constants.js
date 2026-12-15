@@ -223,7 +223,27 @@ export const BLOCK_COLORS = {
 	// Fase 23 (A1): Lush Caves
 	123: 0x5a8a3a,
 	124: 0xd8a040,
-	125: 0xa8508c
+	125: 0xa8508c,
+	// Fase 24 (Nether)
+	67: 0x2f1f2f,  // OBSIDIAN
+	68: 0x8a3fcf,  // PORTAL
+	69: 0x7a3a3a,  // NETHERRACK
+	99: 0x6a4a3a,  // SOUL_SAND
+	100: 0x5a4a3a, // SOUL_SOIL
+	101: 0xf2d27a, // GLOWSTONE
+	102: 0x3a2226, // NETHER_BRICKS
+	103: 0xa04a2a, // MAGMA_BLOCK
+	104: 0x4f4f55, // BASALT
+	105: 0x2a2428, // BLACKSTONE
+	106: 0x7a2f3a, // CRIMSON_NYLIUM
+	107: 0x2a7a6a, // WARPED_NYLIUM
+	108: 0xb03030, // CRIMSON_FUNGUS
+	109: 0x1fa07a, // WARPED_FUNGUS
+	110: 0x7a1f2a, // CRIMSON_ROOTS
+	111: 0x1f7a6a, // WARPED_ROOTS
+	112: 0xf2c86a, // SHROOMLIGHT
+	113: 0xa03030, // NETHER_WART_BLOCK
+	114: 0x1f8a6a  // WARPED_WART_BLOCK
 };
 export const BLOCK_NAMES = {
 	1: "Tierra",
@@ -403,7 +423,27 @@ export const BLOCK_NAMES = {
 	// Fase 23 (A1): Lush Caves
 	123: "Bloque de musgo",
 	124: "Bayas luminosas",
-	125: "Azalea"
+	125: "Azalea",
+	// Fase 24 (Nether)
+	67: "Obsidiana",
+	68: "Portal del Nether",
+	69: "Netherrack",
+	99: "Arena de almas",
+	100: "Tierra de almas",
+	101: "Piedra luminosa",
+	102: "Ladrillos del Nether",
+	103: "Bloque de magma",
+	104: "Basalto",
+	105: "Piedra negra",
+	106: "Nilio carmesí",
+	107: "Nilio distorsionado",
+	108: "Hongo carmesí",
+	109: "Hongo distorsionado",
+	110: "Raíces carmesí",
+	111: "Raíces distorsionadas",
+	112: "Hongo luminoso",
+	113: "Bloque de verruga del Nether",
+	114: "Bloque de verruga distorsionada"
 };
 export const WATER = 20;
 export const SAND = 6; // Fase 10: paridad con server/constants.js (contexto musical por bioma)
@@ -841,6 +881,26 @@ export const TRIM_COLORS = {
 export const MOSS_BLOCK = 123;
 export const GLOW_BERRIES = 124;
 export const AZALEA = 125;
+// Fase 24 (Nether): bloques base (sincronizados con server/constants-ids.js)
+export const OBSIDIAN = 67;
+export const PORTAL = 68;
+export const NETHERRACK = 69;
+export const SOUL_SAND = 99;
+export const SOUL_SOIL = 100;
+export const GLOWSTONE = 101;
+export const NETHER_BRICKS = 102;
+export const MAGMA_BLOCK = 103;
+export const BASALT = 104;
+export const BLACKSTONE = 105;
+export const CRIMSON_NYLIUM = 106;
+export const WARPED_NYLIUM = 107;
+export const CRIMSON_FUNGUS = 108;
+export const WARPED_FUNGUS = 109;
+export const CRIMSON_ROOTS = 110;
+export const WARPED_ROOTS = 111;
+export const SHROOMLIGHT = 112;
+export const NETHER_WART_BLOCK = 113;
+export const WARPED_WART_BLOCK = 114;
 export const MUSIC_DISC_CAT = 275;
 export const MUSIC_DISC_13 = 276;
 // Fase 22 (A4): minerales en bruto — se funden en el horno.

@@ -359,8 +359,9 @@ function tickFurnaces() {
 	}
 }
 
-function restoreFurnaces(entries) {
-	furnaces.clear();
+function restoreFurnaces(entries, dim = "overworld") {
+	const target = (state.getDim ? state.getDim(dim).furnaces : furnaces);
+	target.clear();
 	for (const [k, v] of entries || []) {
 		// Fase 16 (D1): los hornos guardados antes del fix no tenían fuelCount;
 		// un fuelItem persistido equivale a 1 unidad real (se consume y apaga).
@@ -369,7 +370,7 @@ function restoreFurnaces(entries) {
 		// Fase 18 (C-6): la cola FIFO NO se persiste (decisión de la spec — se
 		// pierde al reiniciar, detalle menor documentado).
 		if (v) v.fuelQueue = [];
-		furnaces.set(k, v);
+		target.set(k, v);
 	}
 }
 

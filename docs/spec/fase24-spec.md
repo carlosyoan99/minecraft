@@ -48,39 +48,59 @@ comercio, NBT, encantamientos/pociones, clima.
   `MOB_CLASSES`/`tickSpecies`; `server/projectiles.js` para ghast/blaze;
   `LAVA` (25), `BEDROCK` (19) y `FLINT` (252) existen; **no existe**
   `OBSIDIAN` ni `PORTAL` ni `FIRE` (los añade esta fase); el mundo es de
-  128 bloques (v6, −64..+63) — el **Nether reusa el formato de chunk v6
-  con offset re-anclado (Y 0..127, piso/techo de bedrock)** sin cambiar
-  `SCHEMA_VERSION`.
-- **Decisiones de la entrevista:** opción **B** para el guardado (carpeta
-  `nether/` nueva; la raíz actual queda como overworld, sin migración);
+  128 bloques (v6, −64..+63). El Nether reusa el **mismo formato v6 y el
+  mismo rango de coordenadas** (`Y = -64..63`, alto 128), no un offset 0..127.
+- **Decisiones cerradas pre-apertura (2026-12-14):** opción **B** de
+  guardado (carpeta `nether/` nueva; la raíz actual queda como overworld);
   **portal = solo el marco** que se activa al completarlo (sin mechero ni
-  gesto "usar" nuevo); **Nether de 128 bloques**; posición por dimensión
-  sin subir `SCHEMA_VERSION`; **todos los tests en verde + tests propios
-  en verde** para dar por cerrada la fase.
+  gesto "usar"); **Nether de 128 bloques** en el mismo rango Y del overworld;
+  posición por dimensión sin subir `SCHEMA_VERSION`; coordenadas/estado por
+  dimensión aislados (A0); retorno de portal con búsqueda/creación segura
+  (E2); validación server-side de `enter_dimension`; agua/beds restringidos
+  en Nether; **todos los tests en verde + tests propios en verde** para cerrar.
 
 ---
 
 ## 2. Bloque A — Infraestructura de dimensiones
 
+### A0 — Decisiones de coordenadas y aislamiento (cerrado antes de abrir)
+
+- **Coordenadas (Opción A, elegida):** el Nether usa el **mismo rango de
+  coordenadas** que el overworld: `Y ∈ [-64, 63]`, alto 128, mismo
+  `CHUNK_SIZE` y mismo formato de chunk v6. No se introduce un segundo
+  sistema de coords ni se re-anclea `WORLD_MIN_Y/MAX_Y` global. El
+  generador del Nether rellena ese rango con su propio contenido (piso
+  bedrock cerca de `WORLD_MIN_Y`, techo bedrock cerca de `WORLD_MAX_Y`,
+  netherrack/cuevas/lava en medio). Esto evita tocar cliente/física/luz/
+  guardado/globales.
+- **Estado por dimensión (obligatorio):** el estado mutable de mundo se
+  aísla por dimensión. Cada dimensión tiene su propio contenedor:
+  `chunks`, `dirtyChunks`, `mobs`, `furnaces`, `chests`, proyectiles/TNT
+  activos y metadatos (`seed` derivada, `timeOffset/dayTime` local si aplica).
+  Los jugadores tienen `dimension` y pertenecen a la dimensión activa para
+  efectos de broadcast, mobs cercanos, chunks cargados y validación.
+- **Criterio de aceptación de A0:** dos jugadores pueden estar en
+  dimensiones distintas sin mezclar chunks, mobs, hornos, cofres, drops ni
+  broadcasts. Guardar/cargar una dimensión no toca la otra.
+
 ### A1 — Persistencia por dimensión (opción B)
 
-- **Qué hacer:** `worldPaths` gana una noción de **dimensión**:
+- **Qué hacer:** `worldPaths`/contexto gana una noción de **dimensión**:
   `dimension = "overworld" | "nether"` → rutas `world/<semilla>/` (raíz,
   overworld, como hoy) y `world/<semilla>/nether/` (`chunks/` +
   `world.json` propios). **La raíz actual NO se mueve** (sin migración de
-  rutas). `world-session.js` activa una dimensión a la vez; `unload`/
-  guardado siguen la misma cola (`save-chunks.js`), apuntando a la carpeta
-  de la dimensión activa. `world.json` del nether guarda su `seed`
-  derivada (hash de la semilla + "nether" — determinista), `timeOffset` y
-  `mobs` propios.
-- **Ficheros:** `server/constants.js` (`worldPaths`, helper de dimensión),
+  rutas). El guardado/carga y la cola dirty apuntan al contenedor de la
+  dimensión correspondiente. `world.json` del nether guarda `schemaVersion`
+  (6), `seed` derivada determinista (`hash(seed + ":nether")` o equivalente
+  estable), y metadatos propios; no se confunde con la lista de mundos del
+  menú.
+- **Ficheros:** `server/constants.js` (helper de rutas por dimensión),
+  `server/state.js`/`world-session.js` (contenedor por dimensión),
   `server/save.js`/`save-meta.js`/`save-chunks.js` (ruta por dimensión),
-  `server/world-session.js`, `tests/unit-fase24.js`,
-  `tests/unit-persistencia.js` (extendido).
-- **Criterio:** con la semilla fija, el nether guarda en
-  `world/<semilla>/nether/` sin tocar `chunks/` del overworld; el
-  overworld existente sigue cargando igual (migración nula); suite en
-  verde.
+  `tests/unit-fase24.js`, `tests/unit-persistencia.js` (extendido).
+- **Criterio:** el nether guarda en `world/<semilla>/nether/` sin tocar
+  `chunks/` del overworld; el overworld existente carga igual (migración
+  nula); dos dimensiones no comparten dirty queue/chunks en memoria.
 
 ### A2 — Posición del jugador por dimensión (sin `SCHEMA_VERSION`)
 
@@ -100,17 +120,23 @@ comercio, NBT, encantamientos/pociones, clima.
 
 ### A3 — Protocolo WS de cambio de dimensión
 
-- **Qué hacer:** eventos nuevos: `enter_dimension` (C→S; el jugador
-  atravesó el portal en «dimensión activa») y `dimension_change` (S→C;
-  confirma y **reenvía el `init`** ya existente con el seed de la nueva
-  dimensión y el spawn de entrada para que el cliente renderice desde
-  cero). No inventar un init paralelo: reusar el actual (patrón de
-  `sendInit`).
-- **Ficheros:** `server/net.js` (handlers + dispatch), `public/network.js`
-  (enviar/recibir), `tests/e2e*/` o `tests/unit-fase24.js` (simulado).
-- **Criterio:** el cliente (navegador manual) cambia de dimensión sin
-  recargar la página y renderiza el nether; el E2E con servidor vivo cubre
-  el flujo de `enter_dimension`→`init` (ver F1).
+- **Qué hacer:** eventos nuevos: `enter_dimension` (C→S; solicitud al
+  detectar portal) y `dimension_change`/`init` (S→C). El servidor **valida**
+  la solicitud: jugador vivo, no en cooldown de portal, y colisionando
+  realmente con un bloque `PORTAL` en su dimensión actual (anti-teleport
+  arbitrario). Tras validar: guarda posición de salida, resuelve destino
+  (E2), mueve al jugador a la dimensión destino y **reenvía `init`** con
+  semilla/spawn/estado de la nueva dimensión (reusar `sendInit`).
+- **Limpieza cliente al cambiar:** al recibir `init` por cambio de
+  dimensión, el cliente limpia chunks/meshes, mobs remotos, proyectiles,
+  partículas y estado de audio/cielo dependiente de dimensión, y luego
+  carga el nuevo estado. No recarga la página.
+- **Ficheros:** `server/net.js` (handler + validación), `public/network.js`
+  (enviar/recibir), `public/client.js`/`world.js` (reset de estado),
+  `tests/unit-fase24.js`.
+- **Criterio:** no se acepta `enter_dimension` si el jugador no está en un
+  portal real; el cambio resetea estado cliente y renderiza la dimensión
+  destino; E2E cubre flujo completo.
 
 ---
 
@@ -120,21 +146,18 @@ comercio, NBT, encantamientos/pociones, clima.
 
 - **Qué hacer:** generador nuevo `generateNetherChunk` (en
   `server/generation.js` o módulo propio `nether-gen.js`): reusa el
-  formato de chunk v6 (16×128×16) con **offset re-anclado — el Nether
-  ocupa Y 0..127**: capa 0 = bedrock (piso), capa 127 = bedrock (techo),
-  entre medias netherrack con **cuevas masivas** (ruido 3D, parecido a
-  `caveStrength` pero generoso) y **lagos de lava** (`LAVA` existente) en
-  las zonas bajas. El aire de superficie se rellena salvo las cavernas;
-  sin cielo/luz solar (nivel de luz bajo constante). Semilla derivada
-  determinista (hash semilla + "nether").
-- **Qué no incluir:** acuíferos, "nether roof" accesible (bedrock sólido),
-  biomas complejos (ver B2).
+  formato de chunk v6 (16×128×16) con el **mismo rango Y=-64..63** (A0).
+  Capa `WORLD_MIN_Y` = bedrock piso; capa `WORLD_MAX_Y` = bedrock techo
+  (ambas irrompibles). Entre medias: netherrack dominante con cuevas
+  masivas (ruido 3D generoso) y lagos de lava en bandas bajas. Sin cielo
+  solar, sin lluvia, sin agua natural; luz ambiente baja/teñida de Nether.
+  Semilla derivada determinista (hash semilla + "nether").
+- **Qué no incluir:** acuíferos, "nether roof" accesible, biomas complejos.
 - **Ficheros:** `server/generation.js`/`server/nether-gen.js`,
-  `server/constants.js` (+`public`), `tests/unit-fase24.js`
-  (determinismo + estructura), `docs/server/mecanicas.md`.
-- **Criterio:** test determinista: misma semilla = mismo nether; piso/
-  techo de bedrock en Y 0/127; lagos de lava presentes; sin romper la
-  generación del overworld.
+  `server/constants.js` (+`public`), `tests/unit-fase24.js`,
+  `docs/server/mecanicas.md`.
+- **Criterio:** test determinista: misma semilla = mismo nether; bedrock en
+  piso/techo; lagos de lava presentes; no genera agua; no rompe overworld.
 
 ### B2 — Biomas del Nether (2, simplificados)
 
@@ -222,32 +245,49 @@ comercio, NBT, encantamientos/pociones, clima.
 
 ### E2 — Teletransporte entre dimensiones (8:1 con spawn seguro)
 
-- **Qué hacer:** al entrar en el bloque `PORTAL` (colisión), el servidor
-  cambia la dimensión (A1-A3): overworld→nether divide X/Z entre 8
-  (redondeo MC) y busca **tierra firme** cerca (evitar caer en lava:
-  recorrer Y de arriba abajo hasta un bloque sólido con aire encima);
-  nether→overworld multiplica por 8 desde la salida conocida (la guardada
-  en A2 o la original del portal). Sin coordenadas relativas entre
-  portales (un portal por ahora, documentado).
-- **Ficheros:** `server/net.js` (activación), `server/world.js`
-  (spawnSeguro), `tests/unit-fase24.js` (8:1 + spawn seguro determinista).
-- **Criterio:** test: portal en (x,y,z) lleva a (x/8, y', z/8) sobre
-  tierra firme y volver restaura la posición original (A2); E2E con
-  servidor vivo (F1).
+- **Qué hacer:** al validar `enter_dimension` (A3), el servidor calcula el
+  destino:
+  - **Overworld → Nether:** `x'=round(x/8)`, `z'=round(z/8)`, `y` buscado.
+  - **Nether → Overworld:** `x'=round(x*8)`, `z'=round(z*8)`.
+  Luego busca un **portal existente** en la dimensión destino dentro de un
+  radio (p. ej. 128 bloques en overworld, 16 en nether, ajustable por
+  constante). Si existe, teletransporta a su centro. Si no existe, crea un
+  **portal seguro** en destino: marco 4×5 + interior PORTAL, plataforma de
+  soporte si no hay tierra firme, espacio libre para el jugador (2 bloques
+  de alto), y nunca sobre/cayendo en lava.
+- **Spawn seguro:** búsqueda vertical y radial acotada; si no hay sitio
+  ideal, colocar plataforma mínima de netherrack/obsidiana segura.
+- **Cooldown:** evitar bucle de reentrada (cooldown por jugador, p. ej. 4s
+  o hasta salir del portal).
+- **Ficheros:** `server/net.js`, `server/world.js`/helper portal,
+  `tests/unit-fase24.js`.
+- **Criterio:** test: 8:1 correcto; portal existente se reutiliza; si no
+  existe se crea portal seguro; no cae en lava; volver restaura posición/
+  portal esperado; cooldown evita bucle.
+
+### E3 — Reglas de seguridad/comportamiento en Nether
+
+- **Agua:** no se puede colocar agua en Nether (rechazo server-side; feedback
+  de acción inválida). Evita romper lava/lógica del Nether.
+- **Cama:** usar cama en Nether **no explota** (difiere de MC real por
+  simplicidad/seguridad); se rechaza con mensaje tipo "No puedes dormir aquí".
+- **Fuego/lava:** lava se comporta normalmente; fuego opcional solo si ya
+  existe soporte, no es requisito de esta fase.
+- **Criterio:** tests para agua bloqueada y cama rechazada en Nether.
 
 ---
 
 ## 7. Bloque F — Tests específicos de la fase
 
-- **Qué hacer:** `tests/unit-fase24.js` cubriendo: persistencia por
-  dimensión (A1), retrocompat de `positions` (A2), generación
-  netherrack/bedrock/lava (B1), los 2 biomas (B2), bloques (iluminación,
-  magma damage) (C1), 4 mobs + fortaleza (D1/D2), marco/portal (E1),
-  conversión 8:1 + spawn seguro (E2). Sumar al registro de `tests/run.js`
-  (ver `docs/tests.md`) y un E2E de dimensiones con servidor propio si el
-  flujo WS lo permite.
-- **Criterio:** `unit-fase24.js` en verde + toda la suite (unit + E2E +
-  auditorías) en verde.
+- **Qué hacer:** `tests/unit-fase24.js` cubriendo: aislamiento de estado
+  por dimensión (A0), persistencia por dimensión (A1), retrocompat de
+  `positions` (A2), validación de `enter_dimension` (A3), generación
+  netherrack/bedrock/lava sin agua (B1), biomas (B2), bloques (iluminación,
+  magma/soul sand) (C1), 4 mobs + fortaleza (D1/D2), marco/portal (E1),
+  8:1 + búsqueda/creación portal seguro + cooldown (E2), agua/beds en Nether
+  (E3). Registrar en `tests/run.js` y `docs/tests.md`. Añadir E2E de
+  dimensiones (servidor propio estilo e2e-menu si aplica).
+- **Criterio:** `unit-fase24.js` en verde + toda la suite en verde.
 
 ---
 
@@ -262,9 +302,8 @@ comercio, NBT, encantamientos/pociones, clima.
 3. Verificación manual en navegador: construir el marco, entrar al nether
    (8:1, tierra firme), explorar biomas/fortaleza, combatir ghast/blaze/
    magma cube, volver al overworld y recuperar la posición.
-4. `SCHEMA_VERSION` **6 intacto** (A2 no sube versión; el nether reusa el
-   formato v6 con otra carpeta) — salvo decisión explícita en la
-   entrevista al abrir.
+4. `SCHEMA_VERSION` **6 intacto**. El Nether usa mismo formato/rango Y y
+   otra carpeta; `positions/dimension` son campos retrocompatibles.
 5. Docs al día: `docs/server/mecanicas.md` (dimensiones),
    `docs/README.md` (índice), `AGENTS.md` (estado — **el Won't de
    "dimensiones" se desbloquea aquí**), `TODO.md` (F24 cerrada).
@@ -273,27 +312,38 @@ comercio, NBT, encantamientos/pociones, clima.
 
 ## 9. Criterios de aceptación (resumen)
 
-1. El nether persiste en `world/<semilla>/nether/` sin migrar la raíz del
-   overworld (opción B) y la posición del jugador se guarda por dimensión
-   **sin subir `SCHEMA_VERSION`** (retrocompatible).
-2. El Nether genera en 128 bloques (piso/techo bedrock, lagos de lava,
-   cuevas masivas) con 2 biomas deterministas (tests).
-3. Los ~15 bloques del nether están sincronizados B/I + receta + icono
-   (glowstone/shroomlight iluminan; magma daña al pisar).
-4. Los 4 mobs funcionan con su IA característica (neutralidad/dominó,
-   proyectiles, división) y la fortaleza tiene su spawner de blaze y loot;
-   sin regresión en el overworld.
-5. El marco de portal 4×5 se activa al completarse (sin mechero) y el
-   teletransporte es 8:1 con spawn en tierra firme (test + E2E).
-6. **Todos los tests en verde incluidos los específicos de la fase**
-   (`unit-fase24.js`), Won't de la fase respetado y documentado, docs al
-   día.
+1. El nether persiste en `world/<semilla>/nether/` (opción B) sin tocar
+   overworld; posiciones por dimensión retrocompatibles; `SCHEMA_VERSION` 6.
+2. **Aislamiento por dimensión:** dos jugadores pueden estar en dimensiones
+   distintas sin mezclar chunks/mobs/hornos/cofres/proyectiles/broadcasts.
+3. El Nether genera en Y=-64..63 (mismo formato v6) con piso/techo bedrock,
+   cuevas masivas, lava, 2 biomas, sin agua natural.
+4. Los ~15 bloques del nether están sincronizados B/I + receta + icono
+   (glowstone/shroomlight iluminan; magma daña; soul sand desacelera).
+5. Los 4 mobs funcionan con IA característica y la fortaleza tiene spawn/loot.
+6. Portal 4×5 se activa al completar marco; `enter_dimension` validado server-side;
+   teletransporte 8:1; reutiliza portal existente o crea uno seguro; cooldown.
+7. Agua bloqueada y cama rechazada en Nether (sin explosión).
+8. **Todos los tests en verde incluidos los específicos de la fase**
+   (`unit-fase24.js`), Won't respetado, docs al día.
 
 > **Tests que cubren esta fase (previstos):** `tests/unit-fase24.js`, `tests/audit-fase24.js`.
 
 ---
 
 ## Cambios en esta spec
+
+**Cambios en esta spec (v2, 2026-12-14):**
+- Cierra puntos pre-apertura: **A0** coordenadas (Opción A: Nether en el mismo
+  rango Y=-64..63, mismo formato v6, sin re-ancle global) y **aislamiento de
+  estado por dimensión** (contenedores separados; broadcast filtrado; dos
+  jugadores en dimensiones distintas).
+- Cierra **E2** retorno de portal: búsqueda de portal existente en radio;
+  si no existe, crear portal seguro (marco+plataforma+aire) y cooldown.
+- Añade validación server-side de `enter_dimension` y reset de estado cliente.
+- Añade **E3** reglas Nether: agua no colocable, cama rechazada sin explosión.
+- Aclara que no hay migración de schema (v6 intacto) y que el seed del nether
+  es derivado/estable.
 
 **Cambios en esta spec (v1):**
 - 2026-08-15: creación del spec (documento de planificación de la fase 24).

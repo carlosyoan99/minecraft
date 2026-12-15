@@ -238,6 +238,32 @@ function sanitizeGamemode(raw) {
 
 const SCHEMA_VERSION = 6;
 // v6: mundo −64..+63 (chunks 16×128×16; migración de v5)
+
+// Fase 24 (A1): dimensiones. El overworld vive en world/<seed>/ (raíz,
+// retrocompatible) y el nether en world/<seed>/nether/ (opción B, sin migrar).
+const DIMENSIONS = new Set(["overworld", "nether"]);
+function normalizeDimension(dim) {
+	return DIMENSIONS.has(dim) ? dim : "overworld";
+}
+function dimensionDir(seed, dim = "overworld") {
+	// Si la semilla pedida es la activa, se usan las rutas del holder mutable
+	// (permite redirigir el I/O a un directorio temporal en tests y refleja
+	// setWorldSeed). Para otra semilla se deriva del directorio raíz.
+	const base =
+		seed === worldPaths.currentSeed
+			? worldPaths.worldDir
+			: path.join(worldPaths.worldRoot, seedDir(seed));
+	return normalizeDimension(dim) === "nether" ? path.join(base, "nether") : base;
+}
+function worldPathsFor(seed, dim = "overworld") {
+	const worldDir = dimensionDir(seed, dim);
+	return {
+		worldDir,
+		chunksDir: path.join(worldDir, "chunks"),
+		metaFile: path.join(worldDir, "world.json"),
+		legacyFile: path.join(worldDir, "world.dat"),
+	};
+}
 // Fase 11 (Bloque B): 3 → 4 — se añadieron bloques nuevos (jungla/pantano),
 // sin cambio de estructura del guardado (los chunks viejos v3 cargan igual:
 // simplemente no contienen los bloques nuevos; se regeneran al explorar).
@@ -354,6 +380,10 @@ module.exports = {
 	GAMEMODES,
 	sanitizeGamemode,
 	SCHEMA_VERSION,
+	DIMENSIONS,
+	normalizeDimension,
+	dimensionDir,
+	worldPathsFor,
 	LEGACY_ROOT_FILES,
 	WORLD_SIZES,
 	worldHalfExtent,

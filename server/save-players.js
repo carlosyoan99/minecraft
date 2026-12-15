@@ -67,7 +67,28 @@ function playerSnapshot(
 		pitch: player.pitch,
 		respawnPoint: player.respawnPoint,
 		// Fase 21.5 (F4): mochila (Bundle) — se persiste con el jugador.
-		bundle: player.bundle || null
+		bundle: player.bundle || null,
+		// Fase 24 (A2): dimensión y posiciones por dimensión (retrocompatible).
+		// La posición de la dimensión activa se sincroniza con x/y/z actuales,
+		// así el guardado refleja dónde está realmente el jugador (no el spawn).
+		dimension: player.dimension === "nether" ? "nether" : "overworld",
+		positions: (() => {
+			const dim = player.dimension === "nether" ? "nether" : "overworld";
+			const base =
+				player.positions && typeof player.positions === "object"
+					? { ...player.positions }
+					: {};
+			base[dim] = {
+				x: player.x,
+				y: player.y,
+				z: player.z,
+				yaw: player.yaw,
+				pitch: player.pitch
+			};
+			if (!base.overworld) base.overworld = base[dim];
+			if (base.nether == null) base.nether = null;
+			return base;
+		})()
 	};
 }
 // Escribe un snapshot en su archivo (copia previa .bak + swap atómico).
@@ -217,6 +238,18 @@ function restorePlayer(/** @type {import('./types.js').Player} */ player) {
 	// Fase 21.5 (F4): restaurar la mochila (Bundle) — array de 9 slots saneados.
 	if (Array.isArray(data.bundle) && data.bundle.length === 9)
 		player.bundle = data.bundle.map(stackSana);
+	// Fase 24 (A2): dimensión y posiciones por dimensión (retrocompatible).
+	if (data.dimension === "nether" || data.dimension === "overworld") player.dimension = data.dimension;
+	if (data.positions && typeof data.positions === "object") {
+		player.positions = { ...(player.positions || {}), ...data.positions };
+	}
+	const dim = player.dimension || "overworld";
+	const pos = player.positions && player.positions[dim];
+	if (pos && typeof pos.x === "number" && typeof pos.y === "number" && typeof pos.z === "number") {
+		player.x = pos.x; player.y = pos.y; player.z = pos.z;
+		if (typeof pos.yaw === "number") player.yaw = pos.yaw;
+		if (typeof pos.pitch === "number") player.pitch = pos.pitch;
+	}
 	return true;
 }
 

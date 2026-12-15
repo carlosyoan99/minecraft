@@ -56,24 +56,29 @@ const P = constants.worldPaths;
 // de menú: persiste el mundo, limpia el estado en memoria y deja la semilla
 // activa a null (el próximo jugador elige/crea mundo de nuevo).
 // ============================================================
+function clearDimState(dim) {
+	const d = state.getDim(dim);
+	d.chunks.clear();
+	d.dirtyChunks.clear();
+	d.mobs = [];
+	d.furnaces.clear();
+	d.chests.clear();
+	d.crops.clear();
+	d.jukeboxes.clear();
+	d.arrows = [];
+	d.bobbers = [];
+	d.doors.clear();
+	d.openFurnaceWatchers.clear();
+	d.templeTrapCooldowns.clear();
+	d.pyramidTrapCooldowns.clear();
+}
+
 function releaseWorld() {
 	if (!P.currentSeed) return;
-	saveWorld(); // persistir antes de soltar
-	state.chunks.clear();
-	state.dirtyChunks.clear();
-	state.mobs = [];
-	state.furnaces.clear();
-	state.chests.clear();
-	state.crops.clear();
-	state.jukeboxes.clear(); // Fase 21.6 (D3): los discos no viajan entre mundos
-	state.arrows = [];
-	// S1 (Fase 22.3): mismo reset completo que switchWorld — antes quedaban
-	// bobbers, watchers de horno y cooldowns de trampas vivos en modo menú.
-	state.bobbers = [];
-	state.doors.clear();
-	state.openFurnaceWatchers.clear();
-	state.templeTrapCooldowns.clear();
-	state.pyramidTrapCooldowns.clear();
+	saveWorld("overworld"); // persistir antes de soltar
+	saveWorld("nether");
+	clearDimState("overworld");
+	clearDimState("nether");
 	constants.setWorldSeed(null, null);
 	world.reinitNoise("menu");
 	log.info("🗂️ Modo menú: mundo liberado (sin jugadores).");
@@ -82,46 +87,42 @@ function releaseWorld() {
 // Devuelve true si la persistencia terminó correctamente; false si hubo un
 // error (que queda loggeado). switchWorld la usa para abortar el cambio de
 // semilla si no se pudo guardar el mundo actual (integridad: nada se pierde).
-function saveWorld() {
+function saveWorld(dim = "overworld") {
 	// Fase 17 (A1): en modo menú no hay mundo activo — nada que persistir
 	// (switchWorld lo llama antes de cargar el mundo elegido).
 	if (!P.currentSeed) return true;
+	const dimState = state.getDim(dim);
+	const paths = constants.worldPathsFor(P.currentSeed, dim);
 	try {
-		if (!fs.existsSync(P.worldDir))
-			fs.mkdirSync(P.worldDir, { recursive: true });
-		if (!fs.existsSync(P.chunksDir))
-			fs.mkdirSync(P.chunksDir, { recursive: true });
+		if (!fs.existsSync(paths.worldDir))
+			fs.mkdirSync(paths.worldDir, { recursive: true });
+		if (!fs.existsSync(paths.chunksDir))
+			fs.mkdirSync(paths.chunksDir, { recursive: true });
 
 		// Incremental: solo se reescriben los chunks que cambiaron desde el
 		// último guardado, nunca el mundo entero.
 		let written = 0;
-		for (const key of dirtyChunks) {
-			const arr = chunks.get(key);
+		for (const key of dimState.dirtyChunks) {
+			const arr = dimState.chunks.get(key);
 			if (!arr) continue;
-			world.writeChunkFile(key, arr);
+			world.writeChunkFile(key, arr, dim);
 			written++;
 		}
-		dirtyChunks.clear();
+		dimState.dirtyChunks.clear();
 
-		// Copia de seguridad del último world.json válido (Fase 10, skill
-		// save-systems): si el principal se corrompe (corte de luz, disco
-		// defectuoso), loadWorld puede restaurar el .bak en vez de perder el
-		// mundo. Se copia el archivo ANTERIOR (antes de sobrescribir), así el
-		// .bak siempre es el último guardado completo.
-		if (fs.existsSync(P.metaFile)) {
+		// Copia de seguridad del último world.json válido.
+		if (fs.existsSync(paths.metaFile)) {
 			try {
-				fs.copyFileSync(P.metaFile, `${P.metaFile}.bak`);
+				fs.copyFileSync(paths.metaFile, `${paths.metaFile}.bak`);
 			} catch (e) {
-				log.warn(`⚠️  No se pudo crear el backup de world.json: ${e.message}`);
+				log.warn(`⚠️  No se pudo crear el backup de world.json (${dim}): ${e.message}`);
 			}
 		}
-		world.atomicWrite(P.metaFile, JSON.stringify(buildMeta(), null, 2));
-		log.info(
-			`💾 Mundo guardado (${written} chunks escritos, ${chunks.size} en memoria, ${state.mobs.length} mobs)`
-		);
+		world.atomicWrite(paths.metaFile, JSON.stringify(buildMeta(dim), null, 2));
+		log.info(`💾 Mundo guardado [${dim}] (${written} chunks escritos, ${dimState.chunks.size} en memoria, ${dimState.mobs.length} mobs)`);
 		return true;
 	} catch (e) {
-		log.error("Error guardando mundo:", e.message);
+		log.error(`Error guardando mundo (${dim}):`, e.message);
 		return false;
 	}
 }
@@ -134,34 +135,32 @@ function saveWorld() {
 // Offset de reloj para que el mundo arranque al amanecer (fase 0): el mismo
 // cálculo que /time set day y dormir en la cama. Así un mundo nuevo nunca
 // empieza a una hora arbitraria del día (bug reportado por el usuario).
-function loadWorld() {
+function loadWorld(dim = "overworld") {
 	try {
-		if (!fs.existsSync(P.chunksDir)) {
+		const dimState = state.getDim(dim);
+		const paths = constants.worldPathsFor(P.currentSeed, dim);
+		if (!fs.existsSync(paths.chunksDir)) {
 			// Mundo nuevo: arrancar al amanecer.
-			state.timeOffset = dawnOffsetMs();
+			dimState.timeOffset = dawnOffsetMs();
 			return false;
 		}
 
-		chunks.clear();
-		for (const file of fs.readdirSync(P.chunksDir)) {
+		dimState.chunks.clear();
+		for (const file of fs.readdirSync(paths.chunksDir)) {
 			if (!file.endsWith(".json")) continue;
-			const parsed = world.readChunkFile(path.join(P.chunksDir, file), file);
+			const parsed = world.readChunkFile(path.join(paths.chunksDir, file), file);
 			if (!parsed) continue;
-			chunks.set(`${parsed.cx},${parsed.cz}`, Uint8Array.from(parsed.data));
+			dimState.chunks.set(`${parsed.cx},${parsed.cz}`, Uint8Array.from(parsed.data));
 		}
 
-		if (fs.existsSync(P.metaFile)) {
-			// Leer el meta de forma defensiva: si el principal está corrupto,
-			// restaurar desde el .bak (el último guardado completo). Solo si el
-			// backup tampoco es legible se propaga el error (el catch exterior
-			// devuelve 'rechazo' y no toca nada).
+		if (fs.existsSync(paths.metaFile)) {
 			let meta;
 			try {
-				meta = JSON.parse(fs.readFileSync(P.metaFile, "utf8"));
+				meta = JSON.parse(fs.readFileSync(paths.metaFile, "utf8"));
 			} catch (e) {
-				const bak = `${P.metaFile}.bak`;
+				const bak = `${paths.metaFile}.bak`;
 				if (fs.existsSync(bak)) {
-					log.warn("⚠️  world.json ilegible; restaurando el backup (.bak)");
+					log.warn(`⚠️  world.json ilegible; restaurando el backup (.bak) (${dim})`);
 					meta = JSON.parse(fs.readFileSync(bak, "utf8"));
 				} else {
 					throw e;
@@ -171,40 +170,26 @@ function loadWorld() {
 				typeof meta.schemaVersion === "number" &&
 				meta.schemaVersion > SCHEMA_VERSION
 			) {
-				// Mundo más nuevo de lo que este servidor sabe leer: negarse a
-				// cargarlo evita que un guardado posterior lo corrompa.
-				log.error(
-					`❌ El mundo guardado usa schemaVersion ${meta.schemaVersion}, pero este servidor soporta hasta v${SCHEMA_VERSION}.`
-				);
-				log.error(
-					"   No se cargará. Actualiza el servidor o restaura un backup compatible."
-				);
+				log.error(`❌ El mundo guardado usa schemaVersion ${meta.schemaVersion}, pero este servidor soporta hasta v${SCHEMA_VERSION}.`);
+				log.error("   No se cargará. Actualiza el servidor o restaura un backup compatible.");
 				return "rechazo";
 			}
-			if (meta.seed && meta.seed !== P.currentSeed) {
-				log.warn(
-					`⚠️  La semilla del mundo guardado (${meta.seed}) difiere de la configurada (${P.currentSeed}): los chunks nuevos no encajarán con los guardados.`
-				);
+			if (dim === "overworld") {
+				if (meta.seed && meta.seed !== P.currentSeed) {
+					log.warn(`⚠️  La semilla del mundo guardado (${meta.seed}) difiere de la configurada (${P.currentSeed}): los chunks nuevos no encajarán con los guardados.`);
+				}
+				P.worldName = sanitizeWorldName(meta.name) || P.currentSeed;
+				P.worldGamemode = constants.sanitizeGamemode(meta.gamemode);
+				P.worldSize = constants.sanitizeWorldSize(meta.worldSize);
 			}
-			// Fase 7: restaurar el nombre mostrado del mundo (lectura defensiva: los
-			// world.json antiguos no lo traen y usan la semilla como nombre, y un
-			// world.json manipulado se sanea igual que el del menú).
-			P.worldName = sanitizeWorldName(meta.name) || P.currentSeed;
-			// Fase 9 (Bloque B): restaurar el modo de juego del mundo (los mundos
-			// v3 sin el campo abren como survival — decisión del usuario).
-			P.worldGamemode = constants.sanitizeGamemode(meta.gamemode);
-			// Fase 10 (B1): tamaño del mundo (los mundos viejos sin el campo abren
-			// con 8192 — el tamaño "infinito" previo, retrocompatible).
-			P.worldSize = constants.sanitizeWorldSize(meta.worldSize);
-			state.mobs = restoreMobs(meta.mobs);
-			restoreFurnaces(meta.furnaces);
-			restoreChests(meta.chests);
-			// Fase 9 (Bloque C): cultivos (los mundos v3 sin el campo → sin cultivos).
-			state.crops.clear();
-			for (const [k, v] of meta.crops || []) state.crops.set(k, v);
-			// Fase 21.6 (D3): discos insertados en jukeboxes (lectura defensiva:
-			// claves string y disc con id numérico; el resto se descarta).
-			state.jukeboxes.clear();
+			dimState.mobs = restoreMobs(meta.mobs);
+			restoreFurnaces(meta.furnaces, dim);
+			restoreChests(meta.chests, dim);
+			// cultivos
+			dimState.crops.clear();
+			for (const [k, v] of meta.crops || []) dimState.crops.set(k, v);
+			// jukeboxes
+			dimState.jukeboxes.clear();
 			for (const [k, v] of meta.jukeboxes || []) {
 				if (
 					typeof k === "string" &&
@@ -212,32 +197,23 @@ function loadWorld() {
 					typeof v === "object" &&
 					Number.isInteger(v.disc)
 				)
-					state.jukeboxes.set(k, { disc: v.disc });
+					dimState.jukeboxes.set(k, { disc: v.disc });
 			}
-			// Fase 10 (nota del usuario): restaurar la hora del mundo (los mundos
-			// viejos sin el campo siguen con el reloj real, retrocompatible).
-			state.timeOffset =
+			dimState.timeOffset =
 				Number.isFinite(meta.timeOffset) && meta.timeOffset >= 0
 					? meta.timeOffset
 					: 0;
 		} else {
-			log.warn(
-				"⚠️  world.json no encontrado: mobs, hornos y cofres se reinician (chunks intactos)"
-			);
-			// Fase 21.6 (D3): sin metadatos no hay discos insertados que restaurar.
-			state.jukeboxes.clear();
-			// Hora desconocida (sin metadatos): amanecer, como en un mundo nuevo.
-			state.timeOffset = dawnOffsetMs();
+			log.warn(`⚠️  world.json no encontrado (${dim}): mobs, hornos y cofres se reinician (chunks intactos)`);
+			dimState.jukeboxes.clear();
+			dimState.timeOffset = dawnOffsetMs();
 		}
-		log.info(
-			`✅ Mundo cargado (${chunks.size} chunks, ${state.mobs.length} mobs)`
-		);
+		log.info(`✅ Mundo cargado [${dim}] (${dimState.chunks.size} chunks, ${dimState.mobs.length} mobs)`);
 		return true;
 	} catch (e) {
-		log.error("Error cargando mundo:", e.message);
-		// Si existe el directorio de chunks, hay un mundo real: negarse a
-		// regenerar encima en lugar de arriesgar pérdida de datos.
-		return fs.existsSync(P.chunksDir) ? "rechazo" : false;
+		log.error(`Error cargando mundo (${dim}):`, e.message);
+		const paths = constants.worldPathsFor(P.currentSeed, dim);
+		return fs.existsSync(paths.chunksDir) ? "rechazo" : false;
 	}
 }
 
@@ -269,7 +245,7 @@ function switchWorld(newSeed, newName, newGamemode, newSize) {
 		const name = sanitizeWorldName(newName);
 		if (name && name !== P.worldName) {
 			P.worldName = name;
-			saveWorld();
+			saveWorld("overworld");
 		}
 		return "same";
 	}
@@ -277,29 +253,14 @@ function switchWorld(newSeed, newName, newGamemode, newSize) {
 	// Persistir el mundo actual ANTES de soltarlo. Si la persistencia falla,
 	// abortar el cambio: limpiar el estado en memoria perdería el mundo (la
 	// integridad de datos está por encima de poder cambiar de semilla).
-	if (!saveWorld()) {
+	if (!saveWorld("overworld") || !saveWorld("nether")) {
 		log.error(
 			"❌ No se pudo cambiar la semilla: falló el guardado del mundo actual."
 		);
 		return "error";
 	}
-	state.chunks.clear();
-	state.dirtyChunks.clear();
-	state.mobs = [];
-	state.furnaces.clear();
-	state.chests.clear();
-	state.crops.clear(); // Fase 9 (Bloque C): los cultivos no viajan entre mundos
-	state.jukeboxes.clear(); // Fase 21.6 (D3): los discos tampoco
-	// S1 (Fase 22.3): el resto del estado efímero tampoco viaja — antes
-	// flechas/bobbers/puertas/watchers de horno/cooldowns de trampas cruzaban
-	// al mundo nuevo (un bobber "biting" daba pez en otra semilla; un watcher
-	// viejo recibía furnace_state del horno homónimo nuevo).
-	state.arrows = [];
-	state.bobbers = [];
-	state.doors.clear();
-	state.openFurnaceWatchers.clear();
-	state.templeTrapCooldowns.clear();
-	state.pyramidTrapCooldowns.clear();
+	clearDimState("overworld");
+	clearDimState("nether");
 
 	constants.setWorldSeed(
 		newSeed,
@@ -311,18 +272,21 @@ function switchWorld(newSeed, newName, newGamemode, newSize) {
 	P.worldSize = constants.sanitizeWorldSize(newSize);
 	world.reinitNoise(newSeed);
 
-	const r = loadWorld();
+	const r = loadWorld("overworld");
 	if (r === "rechazo") {
 		log.error(
 			`❌ No se puede abrir el mundo de la semilla "${newSeed}" (formato más nuevo o ilegible); se mantiene la semilla actual.`
 		);
 		constants.setWorldSeed(prevSeed);
 		world.reinitNoise(prevSeed);
-		loadWorld(); // restaura también el nombre del mundo anterior
+		loadWorld("overworld"); // restaura también el nombre del mundo anterior
+		loadWorld("nether");
 		return "rechazo";
 	}
+	// Cargar meta/estado del nether si existe (chunks se cargan lazy).
+	loadWorld("nether");
 	log.info(
-		`🌱 Semilla activa: ${prevSeed} → ${newSeed} (${state.chunks.size} chunks, ${state.mobs.length} mobs)`
+		`🌱 Semilla activa: ${prevSeed} → ${newSeed} (${state.getDim("overworld").chunks.size} chunks overworld, ${state.getDim("nether").chunks.size} chunks nether, ${state.getDim("overworld").mobs.length} mobs overworld)`
 	);
 	return true;
 }

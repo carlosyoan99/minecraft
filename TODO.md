@@ -1365,7 +1365,7 @@
 ## Fase 23 — Diferidos de la F22: Lush Caves, Breeze, trims, Tuff/Caliza (Spec)
 
 > Especificación (la verdad de la fase): [`docs/spec/fase23-spec.md`](docs/spec/fase23-spec.md)
-> **✅ CERRADA (2026-12-14)** — suite **79/79** unitarios, `audit-fase23`
+> **✅ CERRADA (2026-12-14)** — suite **80/80** unitarios, `audit-fase23`
 > 17/17, `typecheck` limpio, `SCHEMA_VERSION` 6 intacto.
 
 - [x] A1 Cuevas frondosas (Lush Caves): `MOSS_BLOCK` (123), `GLOW_BERRIES`
@@ -1387,24 +1387,29 @@
 ## Fase 24 — Nether Update (primera dimensión) (Spec)
 
 > Especificación (la verdad de la fase): [`docs/spec/fase24-spec.md`](docs/spec/fase24-spec.md)
-> **Prospectiva (sin implementar)** — prerrequisito: Fase 23 cerrada.
-> **Desbloquea el Won't "dimensiones"** (se mantiene intacto en TODO/AGENTS
-> hasta abrir esta fase). Decisiones 2026-08-15: guardado **opción B**
-> (`world/<semilla>/nether/` sin migrar la raíz), **marco de portal que se
-> activa al completarse** (sin mechero), Nether de **128 bloques** (reusa
-> el formato v6), posición por dimensión **sin subir `SCHEMA_VERSION`**,
-> dragón del End **no** (va a F25, descartado).
+> **EN CURSO (2026-12-14)** — prerrequisito: Fase 23 cerrada (cumplido).
+> Decisiones cerradas (spec v2): **Opción A** coords (Nether mismo rango
+> Y=-64..63, formato v6), aislamiento de estado por dimensión, opción B
+> guardado (`world/<semilla>/nether/`), portal por marco completo (sin
+> mechero), `enter_dimension` validado server-side, retorno portal
+> búsqueda/creación segura + cooldown, agua bloqueada/cama rechazada en
+> Nether, `SCHEMA_VERSION` 6 intacto.
 
-- [ ] A1 Persistencia por dimensión (opción B): `worldPaths` con
+- [x] A0 Decisiones pre-apertura cerradas: coords Y=-64..63 (misma v6),
+      aislamiento de estado por dimensión, retorno de portal seguro, reglas
+      Nether (agua/cama), validación server-side
+- [x] A1 Persistencia por dimensión (opción B): `worldPaths`/contexto por
       dimensión, `world/<semilla>/nether/` (`chunks/` + `world.json`
-      propios); raíz actual queda como overworld (sin migración)
+      propios); raíz queda como overworld; cola dirty/chunks aislada
 - [ ] A2 Posición del jugador por dimensión: `dimension` +
       `positions: {overworld, nether}` retrocompatibles en `players/` —
       inventario/salud/XP compartidos; `SCHEMA_VERSION` 6 intacto
-- [ ] A3 Protocolo WS: `enter_dimension` (C→S) + `dimension_change`
-      (S→C) reusando el `init` existente
-- [ ] B1 Generación del Nether (128 bloques, offset re-anclado Y 0..127):
-      piso/techo bedrock, netherrack, cuevas masivas, lagos de lava
+- [ ] A3 Protocolo WS: `enter_dimension` (C→S, validado server-side) +
+      `dimension_change/init` (S→C) reusando `sendInit`; reset estado
+      cliente (chunks/mobs/proyectiles/partículas/cielo/audio)
+- [x] B1 Generación del Nether (128 bloques, **mismo rango Y=-64..63**):
+      piso/techo bedrock, netherrack, cuevas masivas, lagos de lava; sin agua
+      (implementado en server/nether-gen.js + tests/unit-fase24.js)
 - [ ] B2 Biomas (2): Nether Wastes y Soul Sand Valley (paleta propia,
       determinista)
 - [ ] C1 Bloques (~15): netherrack, soul sand/soil, glowstone (luz),
@@ -1418,10 +1423,13 @@
       blaze, cofres de loot; sin trampas de redstone
 - [ ] E1 Portal: `OBSIDIAN` (pico de diamante) + marco 4×5 que se activa
       al completarse → interior `PORTAL` no sólido; romper marco lo apaga
-- [ ] E2 Teletransporte 8:1 (X/Z) con spawn en tierra firme (sin caer en
-      lava); volver restaura la posición original (A2)
-- [ ] F1 Tests específicos: `unit-fase24.js` (generación, biomas,
-      bloques, mobs, fortaleza, portal/marco, 8:1 + spawn seguro) + E2E
+- [ ] E2 Teletransporte 8:1 (X/Z) con búsqueda de portal existente o
+      creación de portal seguro (sin lava), cooldown anti-bucle; volver
+      restaura posición (A2)
+- [ ] E3 Reglas Nether: agua no colocable, cama rechazada sin explosión
+- [ ] F1 Tests específicos: `unit-fase24.js` (aislamiento, persistencia,
+      posiciones, validación enter_dimension, generación/biomas, bloques,
+      mobs, fortaleza, portal, 8:1+portal seguro+cooldown, agua/cama) + E2E
       de dimensiones con servidor propio
 - [ ] G1 Cierre y auditoría de Fase 24: suite + E2E + `--audit` +
       `unit-fase24` en verde + manual (marco→nether→volver); `SCHEMA_VERSION`

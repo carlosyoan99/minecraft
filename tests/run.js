@@ -93,7 +93,9 @@ const UNIT = [
 	"unit-estructuras-determinismo.js",
 	"unit-light-propagacion.js",
 	"unit-server-bootstrap.js",
-	"unit-doc-sync.js"
+	"unit-doc-sync.js",
+	// Fase 24 (Nether)
+	"unit-fase24.js"
 ];
 const E2E = [
 	// e2e-mascotas va PRIMERO: necesita spawn fresco (el servidor deja de

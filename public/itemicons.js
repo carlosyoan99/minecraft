@@ -1568,6 +1568,9 @@ for (const id of [198, 199]) ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 // Fase 23 (A1): Lush Caves — musgo, bayas luminosas y azalea (123-125).
 for (const id of [123, 124, 125])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
+// Fase 24 (Nether): bloques base.
+for (const id of [67,68,69,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114])
+	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 // Fase 21.5 (D6): jukebox, pintura y note block (189-191) — cubo con su color.
 for (const id of [189, 190, 191])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);

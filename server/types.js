@@ -99,7 +99,9 @@
  *   speedSamples: object[],
  *   spawnGraceUntil: number,
  *   lastThrowAt?: number,
- *   inMenu?: boolean
+ *   inMenu?: boolean,
+ *   dimension?: "overworld" | "nether",
+ *   positions?: { overworld?: { x: number, y: number, z: number, yaw?: number, pitch?: number } | null, nether?: { x: number, y: number, z: number, yaw?: number, pitch?: number } | null }
  * }} Player
  */
 
@@ -109,11 +111,11 @@
  * ensureChunksAround, findSpawn, etc.). Se exporta como instancia
  * única (module.exports = world).
  * @typedef {{
- *   getBlock: (x: number, y: number, z: number) => number,
- *   setBlock: (x: number, y: number, z: number, id: number) => number,
+ *   getBlock: (x: number, y: number, z: number, dim?: string) => number,
+ *   setBlock: (x: number, y: number, z: number, id: number, dim?: string) => number,
  *   ensureChunksAround: (x: number, z: number, radius: number) => void,
  *   findSpawn: (wx: number, wz: number) => { x: number, y: number, z: number },
- *   getChunk: (key: string) => object|null,
+ *   getChunk: (cx: number, cz: number, dim?: string) => object|null,
  *   writeChunkFile: (key: string, arr: Uint8Array) => void,
  *   readChunkFile: (file: string, name?: string) => object|null,
  *   atomicWrite: (file: string, data: string) => void,

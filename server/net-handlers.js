@@ -20,6 +20,7 @@ const world = require("./world.js");
 /** @type {any} — Player class with Object.assign constructor (not inferred) */
 const playerHelpers = require("./players.js");
 const mining = require("./mining.js");
+const dimensions = require("./dimensions.js");
 const tnt = require("./tnt.js"); // Fase 10 (D2)
 const anticheat = require("./anticheat.js");
 const { validCoords } = anticheat;
@@ -172,7 +173,7 @@ function handleBlockAction(p, data, playerId) {
 		return;
 	}
 	if (action === "break") {
-		const block = world.getBlock(x, y, z);
+		const block = world.getBlock(x, y, z, p.dimension || "overworld");
 		// Fase 9 (Bloque C): en creative se pueden romper también el agua y
 		// la lava (colocadas desde el inventario creativo); en survival siguen
 		// siendo irrompibles sin cubo.
@@ -198,13 +199,17 @@ function handleBlockAction(p, data, playerId) {
 	} else if (action === "break_cancel") {
 		mining.cancelMining(p, broadcastMining);
 	} else if (action === "place") {
-		if (world.getBlock(x, y, z) !== B.AIR) return;
+		if (world.getBlock(x, y, z, p.dimension || "overworld") !== B.AIR) return;
 		const slot = p.inventory[p.selectedSlot];
 		if (!slot || slot.id !== itemId || slot.count < 1) return;
 		// Fase 9 (Bloque C): el agua y la lava solo se colocan en creative
 		// (en survival no hay cubo; el /give las rechaza igualmente).
 		if ((itemId === B.WATER || itemId === B.LAVA) && p.gamemode !== "creative")
 			return;
+		// Fase 24 (E3): agua no colocable en Nether.
+		if (itemId === B.WATER && (p.dimension || "overworld") === "nether") {
+			return;
+		}
 		// Antorchas: necesitan un bloque sólido adyacente (soporte), como en
 		// Minecraft — no se pueden colocar flotando en el aire. El agua y
 		// otra antorcha no dan soporte (isSolidBlock las excluye).
@@ -220,19 +225,19 @@ function handleBlockAction(p, data, playerId) {
 		// bloque de apoyo debajo (no flotar).
 		if (constants.isDoor(itemId)) {
 			if (world.getBlock(x, y + 1, z) !== B.AIR) return;
-			if (!isSolidBlock(world.getBlock(x, y - 1, z))) return;
+			if (!isSolidBlock(world.getBlock(x, y - 1, z, p.dimension || "overworld"))) return;
 			// F16-04 (auditoría 2026-08-11): solo se consume el ítem si la
 			// colocación REALMENTE se hizo — setBlock devuelve false fuera de
 			// rango (y+1 > +63 en el tope del mundo) y antes el ítem se
 			// restaba igual (un cliente en el límite perdía el bloque sin
 			// colocarlo). Si solo cabe la mitad inferior, se deshace.
-			const bottom = world.setBlock(x, y, z, itemId);
-			const top = world.setBlock(x, y + 1, z, itemId);
+			const bottom = world.setBlock(x, y, z, itemId, p.dimension || "overworld");
+			const top = world.setBlock(x, y + 1, z, itemId, p.dimension || "overworld");
 			if (bottom && top) {
 				playerHelpers.removeFromInventory(p, itemId, 1);
 				playerHelpers.sendInventory(p);
 			} else if (bottom) {
-				world.setBlock(x, y, z, B.AIR);
+				world.setBlock(x, y, z, B.AIR, p.dimension || "overworld");
 			}
 			return;
 		}
@@ -240,9 +245,13 @@ function handleBlockAction(p, data, playerId) {
 		// world.setBlock devolvió true (false = wy fuera de −64..63 o
 		// wx/wz fuera de los bordes). Antes el ítem se restaba igual: un
 		// cliente en el límite del mundo perdía el bloque sin colocarlo.
-		if (world.setBlock(x, y, z, itemId)) {
+		if (world.setBlock(x, y, z, itemId, p.dimension || "overworld")) {
 			playerHelpers.removeFromInventory(p, itemId, 1);
 			playerHelpers.sendInventory(p);
+			// Fase 24 (E1): activar portal al completar marco de obsidiana.
+			if (itemId === B.OBSIDIAN) {
+				dimensions.tryActivatePortalAt(x, y, z, p.dimension || "overworld");
+			}
 			// Fase 21.5 (B3): al colocar un andamio donde está el
 			// jugador (bajo sus pies), se le sube un bloque — única
 			// forma de escalar el andamio (es un bloque no sólido; el
