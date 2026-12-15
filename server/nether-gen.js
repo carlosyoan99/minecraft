@@ -53,6 +53,8 @@ let noiseCave = null;
 let noiseFine = null;
 /** @type {any} */
 let noiseRoof = null;
+/** @type {any} */
+let noiseBiome = null;
 
 const LAVA_LEVEL = WORLD_MIN_Y + 12; // −52: fondo de las cuevas bajas
 const ROOF_SOLID = WORLD_MAX_Y - 6; // 57: de aquí arriba, netherrack macizo
@@ -65,6 +67,7 @@ function ensureNoise() {
 	noiseCave = createNoise3D(seededRandom(`${s}_cave`));
 	noiseFine = createNoise3D(seededRandom(`${s}_fine`));
 	noiseRoof = createNoise2D(seededRandom(`${s}_roof`));
+	noiseBiome = createNoise2D(seededRandom(`${s}_biome`));
 }
 
 // ¿Esta celda es aire de cueva? Dos octavas 3D: una grande (salas) y otra
@@ -73,6 +76,11 @@ function isCave(wx, wy, wz) {
 	const a = noiseCave(wx * 0.03, wy * 0.05, wz * 0.03);
 	const b = noiseFine(wx * 0.08, wy * 0.09, wz * 0.08);
 	return Math.abs(a) * 0.7 + Math.abs(b) * 0.3 > 0.38;
+}
+
+// Bioma: Soul Sand Valley donde el ruido de bioma es alto.
+function isSoulSandValley(wx, wz) {
+	return noiseBiome(wx * 0.008, wz * 0.008) > 0.25;
 }
 
 // Capa irregular de bedrock pegada a un borde (piso o techo).
@@ -109,6 +117,10 @@ function generateNetherChunk(cx, cz) {
 				else if (isCave(wx, wy, wz)) {
 					// Cueva: lava en el fondo (lagos), aire por encima.
 					block = wy <= LAVA_LEVEL ? B.LAVA : B.AIR;
+				} else if (isSoulSandValley(wx, wz)) {
+					// Soul Sand Valley: suelo de soul sand/soil (patrón por ruido).
+					const n = noiseFine(wx * 0.1, wy * 0.1, wz * 0.1);
+					block = n > 0 ? B.SOUL_SAND : B.SOUL_SOIL;
 				} else block = B.NETHERRACK;
 				data[(wy - WORLD_MIN_Y) * CHUNK_SIZE * CHUNK_SIZE + z * CHUNK_SIZE + x] =
 					block;
@@ -128,5 +140,6 @@ module.exports = {
 		noiseCave = null;
 		noiseFine = null;
 		noiseRoof = null;
+		noiseBiome = null;
 	}
 };
