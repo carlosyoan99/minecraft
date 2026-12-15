@@ -208,7 +208,27 @@ const BLOCK_TEX = {
 	// azalea (cross).
 	123: { all: 196 },
 	124: { all: 197 },
-	125: { all: 198 }
+	125: { all: 198 },
+	// Fase 24 (Nether): teselas provisionales reusando tiles existentes.
+	67: { all: 3 }, // obsidiana
+	68: { all: 3 }, // portal
+	69: { all: 3 }, // netherrack
+	99: { all: 7 }, // arena de almas
+	100: { all: 0 }, // tierra de almas
+	101: { all: 7 }, // piedra luminosa (glowstone)
+	102: { all: 9 }, // ladrillos del nether
+	103: { all: 7 }, // bloque de magma
+	104: { all: 3 }, // basalto
+	105: { all: 3 }, // piedra negra
+	106: { all: 1 }, // nilio carmesí
+	107: { all: 1 }, // nilio distorsionado
+	108: { all: 34 }, // hongo carmesí (cross)
+	109: { all: 35 }, // hongo distorsionado (cross)
+	110: { all: 33 }, // raíces carmesí (cross)
+	111: { all: 33 }, // raíces distorsionadas (cross)
+	112: { all: 7 }, // hongo luminoso (shroomlight)
+	113: { all: 6 }, // bloque de verruga del nether
+	114: { all: 6 } // bloque de verruga distorsionada
 };
 
 // Devuelve el índice de tesela para un bloque y una cara.

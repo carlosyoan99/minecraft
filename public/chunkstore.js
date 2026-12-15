@@ -8,7 +8,9 @@
 import {
 	CHUNK_SIZE,
 	GLOW_BERRIES,
+	GLOWSTONE,
 	LANTERN,
+	SHROOMLIGHT,
 	TORCH,
 	WORLD_HEIGHT,
 	WORLD_MAX_Y,
@@ -62,7 +64,8 @@ export function getTorchesNear(wx, _wy, wz) {
 			if (!s) continue;
 			for (const k of s) {
 				const [tx, ty, tz] = k.split(",").map(Number);
-				out.push([tx, ty, tz]);
+				const entry = torchSet.get(k);
+				out.push(entry ? entry : [tx, ty, tz]);
 			}
 		}
 	}
@@ -119,11 +122,23 @@ export function setClientBlock(wx, wy, wz, block) {
 	const prev = chunk[cIdx(x, wyL, z)];
 	chunk[cIdx(x, wyL, z)] = block;
 	const torchKey = `${wx},${wy},${wz}`;
-	if (prev === TORCH || prev === LANTERN || prev === GLOW_BERRIES) {
+	if (
+		prev === TORCH ||
+		prev === LANTERN ||
+		prev === GLOW_BERRIES ||
+		prev === GLOWSTONE ||
+		prev === SHROOMLIGHT
+	) {
 		torchSet.delete(torchKey);
 		removeTorch(wx, wy, wz);
 	}
-	if (block === TORCH || block === LANTERN || block === GLOW_BERRIES) {
+	if (
+		block === TORCH ||
+		block === LANTERN ||
+		block === GLOW_BERRIES ||
+		block === GLOWSTONE ||
+		block === SHROOMLIGHT
+	) {
 		torchSet.set(torchKey, [wx, wy, wz, block]);
 		addTorch(wx, wy, wz);
 	}
@@ -147,7 +162,13 @@ export function storeChunkData(key, arr) {
 	chunkStore.set(key, data);
 	const [cx, cz] = key.split(",").map(Number); // Registrar las antorchas/linternas del chunk (puede venir con un mundo guardado).
 	for (let i = 0; i < data.length; i++) {
-		if (data[i] === TORCH || data[i] === LANTERN || data[i] === GLOW_BERRIES) {
+		if (
+			data[i] === TORCH ||
+			data[i] === LANTERN ||
+			data[i] === GLOW_BERRIES ||
+			data[i] === GLOWSTONE ||
+			data[i] === SHROOMLIGHT
+		) {
 			const lx = i % CHUNK_SIZE;
 			const lz = Math.floor(i / CHUNK_SIZE) % CHUNK_SIZE;
 			const ly = Math.floor(i / (CHUNK_SIZE * CHUNK_SIZE));

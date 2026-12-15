@@ -31,7 +31,9 @@ const AIR = 0,
 	LANTERN = 79,
 	// Fase 23 (A1): bayas luminosas emiten luz y dejan pasarla (ID 124,
 	// renumerado desde el 201 para no chocar con las herramientas).
-	GLOW_BERRIES = 124;
+	GLOW_BERRIES = 124,
+	GLOWSTONE = 101,
+	SHROOMLIGHT = 112;
 
 // Fase 22.3 (L1): radio efectivo de una fuente. Las entradas del torchSet
 // son [wx, wy, wz, blockId] (el id llegó con la F22.3); las listas antiguas
@@ -39,6 +41,7 @@ const AIR = 0,
 export function sourceRadius(t) {
 	if (t[3] === LANTERN) return LANTERN_LIGHT_RADIUS;
 	if (t[3] === GLOW_BERRIES) return GLOW_BERRY_LIGHT_RADIUS;
+	if (t[3] === GLOWSTONE || t[3] === SHROOMLIGHT) return 8;
 	return LIGHT_RADIUS;
 }
 
@@ -49,7 +52,9 @@ export function isLightPassable(block) {
 		block === WATER ||
 		block === TORCH ||
 		block === LANTERN ||
-		block === GLOW_BERRIES
+		block === GLOW_BERRIES ||
+		block === GLOWSTONE ||
+		block === SHROOMLIGHT
 	);
 }
 

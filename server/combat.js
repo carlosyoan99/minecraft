@@ -698,6 +698,28 @@ function tickPlayer(player, dtMs) {
 		sendFireState(player, fireOn);
 	}
 
+	// Fase 24 (C1): bloque de magma — daño periódico al pisarlo (como en MC).
+	const inMagma = () => {
+		const bx = Math.floor(player.x),
+			bz = Math.floor(player.z),
+			by = Math.floor(player.y);
+		return (
+			world.getBlock(bx, by, bz, player.dimension || "overworld") ===
+				B.MAGMA_BLOCK ||
+			world.getBlock(bx, by - 1, bz, player.dimension || "overworld") ===
+				B.MAGMA_BLOCK
+		);
+	};
+	if (inMagma()) {
+		player.magmaAccum = (player.magmaAccum || 0) + dtMs;
+		if (player.magmaAccum >= 1000) {
+			player.magmaAccum = 0;
+			damagePlayer(player, 1, { source: "magma" });
+		}
+	} else {
+		player.magmaAccum = 0;
+	}
+
 	// Fase 21.5 (D2): veneno del Bogged — daño periódico mientras dure el
 	// estado (paridad MC: baja en corazones enteros y NUNCA mata, deja al
 	// jugador en 1 HP). Se replica con `poison_state` al cambiar para que la

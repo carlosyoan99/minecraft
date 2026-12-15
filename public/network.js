@@ -16,7 +16,7 @@ import {
 	stopDisc
 } from "./audio.js"; // Fase 21.5 (D6): discos y note block
 import { setStoredName, socket } from "./connection.js";
-import { LANTERN, TORCH } from "./constants.js";
+import { GLOWSTONE, LANTERN, SHROOMLIGHT, TORCH } from "./constants.js";
 import { initDayNight } from "./daynight.js";
 import { clearDoorStates, setDoorOpen } from "./doorstate.js"; // Fase 23: estado de puertas (hoja)
 import { reloadItemIcons } from "./itemicons.js"; // Fase 19 (E): hot-reload del atlas de iconos
@@ -225,6 +225,11 @@ socket.addEventListener("message", (/** @type {MessageEvent} */ e) => {
 					// Fase 21.5 (B2): la linterna es otra fuente de luz puntual.
 					prev === LANTERN ||
 					data.block === LANTERN ||
+					// Fase 24 (C1): piedra luminosa y hongo luminoso también emiten luz.
+					prev === GLOWSTONE ||
+					data.block === GLOWSTONE ||
+					prev === SHROOMLIGHT ||
+					data.block === SHROOMLIGHT ||
 					hasTorchNear(data.x, data.y, data.z)
 				)
 					rebuildAround(data.x, data.z);

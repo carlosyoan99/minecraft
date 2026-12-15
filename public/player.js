@@ -20,6 +20,7 @@ import {
 	PORTAL,
 	SAND,
 	SNOW,
+	SOUL_SAND,
 	SPYGLASS, // Fase 22 (B2): catalejo con zoom
 	TORCH,
 	WATER
@@ -289,6 +290,13 @@ function animate() {
 		const inWater =
 			isWaterAt(camera.position.x, feet + 0.8, camera.position.z) ||
 			isWaterAt(camera.position.x, feet + 1.4, camera.position.z);
+		// Fase 24 (C1): arena de almas ralentiza el movimiento (como en MC).
+		const onSoulSand =
+			getClientBlock(
+				Math.floor(camera.position.x),
+				Math.floor(feet),
+				Math.floor(camera.position.z)
+			) === SOUL_SAND;
 		// Fase 9 (E): splash al ENTRAR en el agua (transición aire→agua) —
 		// feedback auditivo de la inmersión, como en Minecraft.
 		if (inWater && !wasInWater) playSplash();
@@ -340,9 +348,10 @@ function animate() {
 					: sneaking
 						? SNEAK_SPEED
 						: PLAYER_SPEED;
+		const speedFinal = onSoulSand ? speed * 0.4 : speed;
 		if (len > 0) {
-			dx = (dx / len) * speed * dt;
-			dz = (dz / len) * speed * dt;
+			dx = (dx / len) * speedFinal * dt;
+			dz = (dz / len) * speedFinal * dt;
 		}
 		tryMove(dx, dz);
 
