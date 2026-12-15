@@ -1462,18 +1462,17 @@
       // @ts-nocheck pendiente de tipado fino); `npm run typecheck:client` y
       `npm run build:client` verdes; el servidor sirve public-ts/ (build de
       Vite) si existe, con fallback a public/ (cliente vanilla).
-- [ ] H6 Pasar el servidor a Rust/Go (tras cerrar F24/F25 y estabilizar el
-      protocolo)
+- [ ] H6 Pasar el servidor a Rust/Go (reprogramado: tras cerrar F25 y
+      estabilizar el protocolo; no se inicia antes de F25)
 
 ---
 
 ## Fase 25 — End Update (segunda dimensión, sin dragón) (Spec)
 
 > Especificación (la verdad de la fase): [`docs/spec/fase25-spec.md`](docs/spec/fase25-spec.md)
-> **Prospectiva (sin implementar)** — prerrequisito: Fase 24 cerrada
-> (reusa la infraestructura de dimensiones). **El dragón del End queda
-> descartado temporalmente** (cristales/ciudad/élitro/levitación →
-> inspiración Futuro, documentado).
+> **EN CURSO (2026-12-15)** — prerrequisito: Fase 24 cerrada (cumplido).
+> **El dragón del End queda descartado temporalmente** (cristales/ciudad/
+> élitro/levitación → inspiración Futuro, documentado).
 
 - [ ] A1 Generación del End: islas flotantes de end stone sobre vacío
       (ruido 2D) + isla principal con pilares de obsidiana decorativos

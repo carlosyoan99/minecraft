@@ -240,8 +240,9 @@ const SCHEMA_VERSION = 6;
 // v6: mundo −64..+63 (chunks 16×128×16; migración de v5)
 
 // Fase 24 (A1): dimensiones. El overworld vive en world/<seed>/ (raíz,
-// retrocompatible) y el nether en world/<seed>/nether/ (opción B, sin migrar).
-const DIMENSIONS = new Set(["overworld", "nether"]);
+// retrocompatible), el nether en world/<seed>/nether/ y el End en
+// world/<seed>/end/ (opción B, sin migrar). Fase 25 añade "end".
+const DIMENSIONS = new Set(["overworld", "nether", "end"]);
 function normalizeDimension(dim) {
 	return DIMENSIONS.has(dim) ? dim : "overworld";
 }
@@ -253,7 +254,10 @@ function dimensionDir(seed, dim = "overworld") {
 		seed === worldPaths.currentSeed
 			? worldPaths.worldDir
 			: path.join(worldPaths.worldRoot, seedDir(seed));
-	return normalizeDimension(dim) === "nether" ? path.join(base, "nether") : base;
+	const norm = normalizeDimension(dim);
+	if (norm === "nether") return path.join(base, "nether");
+	if (norm === "end") return path.join(base, "end");
+	return base;
 }
 function worldPathsFor(seed, dim = "overworld") {
 	const worldDir = dimensionDir(seed, dim);

@@ -25,7 +25,10 @@ function scaleCoord(v, fromDim) {
 }
 
 function targetDim(dim) {
-	return dim === "nether" ? "overworld" : "nether";
+	// Fase 25: end <-> overworld. El portal del End se gestiona por separado
+	// (bloque dedicado); aquí, por defecto, overworld -> nether (F24).
+	if (dim === "nether" || dim === "end") return "overworld";
+	return "nether";
 }
 
 function findSafeY(dim, x, z) {

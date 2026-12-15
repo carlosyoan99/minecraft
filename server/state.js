@@ -6,12 +6,11 @@
 // Los Maps/Set se mutan en el sitio; `mobs` se reasigna (filtros en el
 // bucle principal y al cargar), así que SIEMPRE acceder vía state.mobs.
 //
-// Fase 24 (A0/A1): estado por dimensión. `overworld` y `nether` tienen
-// contenedores separados (chunks/mobs/hornos/cofres/etc.) para que dos
-// jugadores puedan estar en dimensiones distintas sin mezclar estado.
-// Las exportaciones top-level apuntan a la dimensión overworld para
-// compatibilidad con código existente; el código nuevo debe usar
-// getDim(dim).
+// Fase 24 (A0/A1): estado por dimensión. `overworld`, `nether` y `end`
+// (Fase 25) tienen contenedores separados (chunks/mobs/hornos/cofres/etc.)
+// para que dos jugadores puedan estar en dimensiones distintas sin mezclar
+// estado. Las exportaciones top-level apuntan a la dimensión overworld para
+// compatibilidad con código existente; el código nuevo debe usar getDim(dim).
 // ============================================================
 
 function makeDimState() {
@@ -39,7 +38,8 @@ const dimensions = {
 };
 
 function getDim(dim = "overworld") {
-	const key = dim === "nether" ? "nether" : "overworld";
+	const key =
+		dim === "nether" ? "nether" : dim === "end" ? "end" : "overworld";
 	if (!dimensions[key]) dimensions[key] = makeDimState();
 	return dimensions[key];
 }

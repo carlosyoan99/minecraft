@@ -68,12 +68,18 @@ function playerSnapshot(
 		respawnPoint: player.respawnPoint,
 		// Fase 21.5 (F4): mochila (Bundle) — se persiste con el jugador.
 		bundle: player.bundle || null,
-		// Fase 24 (A2): dimensión y posiciones por dimensión (retrocompatible).
+		// Fase 24/25 (A2): dimensión y posiciones por dimensión (retrocompatible).
 		// La posición de la dimensión activa se sincroniza con x/y/z actuales,
 		// así el guardado refleja dónde está realmente el jugador (no el spawn).
-		dimension: player.dimension === "nether" ? "nether" : "overworld",
+		dimension: (() => {
+			const d = String(player.dimension || "overworld");
+			return d === "nether" ? "nether" : d === "end" ? "end" : "overworld";
+		})(),
 		positions: (() => {
-			const dim = player.dimension === "nether" ? "nether" : "overworld";
+			const dim = (() => {
+				const d = String(player.dimension || "overworld");
+				return d === "nether" ? "nether" : d === "end" ? "end" : "overworld";
+			})();
 			const base =
 				player.positions && typeof player.positions === "object"
 					? { ...player.positions }
@@ -87,6 +93,7 @@ function playerSnapshot(
 			};
 			if (!base.overworld) base.overworld = base[dim];
 			if (base.nether == null) base.nether = null;
+			if (base.end == null) base.end = null;
 			return base;
 		})()
 	};
@@ -155,12 +162,20 @@ function savePlayersAsync() {
 // players/<nombre>.json manipulado no debe inyectar ids fuera de catálogo,
 // counts gigantes (1e9 rompe la aritmética de stacks) ni slots no-objeto.
 const MAX_STACK = constants.MAX_STACK || 64;
+// Fase 24: migración de ids de ítems movidos (115-122/132-133 → 283-292)
+const ITEM_ID_MIGRATION = {
+	115: 283, 116: 284, 117: 285, 118: 286, 119: 287, 120: 288,
+	121: 289, 122: 290, 132: 291, 133: 292
+};
 function stackSana(/** @type {any} */ s) {
 	if (!s || typeof s !== "object") return null;
-	if (!Number.isInteger(s.id) || s.id < 1) return null;
+	let id = s.id;
+	if (Object.prototype.hasOwnProperty.call(ITEM_ID_MIGRATION, id))
+		id = ITEM_ID_MIGRATION[id];
+	if (!Number.isInteger(id) || id < 1) return null;
 	const count = Math.floor(Number(s.count));
 	if (!Number.isFinite(count) || count < 1) return null;
-	const out = { id: s.id, count: Math.min(count, MAX_STACK) };
+	const out = { id, count: Math.min(count, MAX_STACK) };
 	// La durabilidad solo se conserva si es un número válido (herramientas).
 	if (Number.isFinite(s.durability)) out.durability = Math.max(0, s.durability);
 	return out;
@@ -238,8 +253,8 @@ function restorePlayer(/** @type {import('./types.js').Player} */ player) {
 	// Fase 21.5 (F4): restaurar la mochila (Bundle) — array de 9 slots saneados.
 	if (Array.isArray(data.bundle) && data.bundle.length === 9)
 		player.bundle = data.bundle.map(stackSana);
-	// Fase 24 (A2): dimensión y posiciones por dimensión (retrocompatible).
-	if (data.dimension === "nether" || data.dimension === "overworld") player.dimension = data.dimension;
+	// Fase 24/25 (A2): dimensión y posiciones por dimensión (retrocompatible).
+	if (data.dimension === "nether" || data.dimension === "end" || data.dimension === "overworld") player.dimension = data.dimension;
 	if (data.positions && typeof data.positions === "object") {
 		player.positions = { ...(player.positions || {}), ...data.positions };
 	}

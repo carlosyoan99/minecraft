@@ -95,7 +95,9 @@ const UNIT = [
 	"unit-server-bootstrap.js",
 	"unit-doc-sync.js",
 	// Fase 24 (Nether)
-	"unit-fase24.js"
+	"unit-fase24.js",
+	// Fase 25 (End)
+	"unit-fase25.js"
 ];
 const E2E = [
 	// e2e-mascotas va PRIMERO: necesita spawn fresco (el servidor deja de
@@ -123,7 +125,8 @@ const AUDIT = [
 	"audit-fase21.js", // Fase 21: pirámide end-to-end (B2), ríos D1, enderman radianes (C2), IA C3
 	"audit-fase22.3.js", // Fase 22.3: CL-2 pausa sin foco, partículas material propio, cabezas B1 (CDP)
 	"audit-fase23.js", // Fase 23: IDs ≤ 255, lush caves, tuff/caliza, breeze y trims
-	"audit-fase24.js" // Fase 24: Nether — IDs, generación, portal, escala 8:1
+	"audit-fase24.js", // Fase 24: Nether — IDs, generación, portal, escala 8:1
+	"audit-fase25.js" // Fase 25: End — infraestructura de dimensión
 ];
 const args = process.argv.slice(2);
 

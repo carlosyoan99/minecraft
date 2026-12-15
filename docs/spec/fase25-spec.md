@@ -1,6 +1,6 @@
 # Fase 25 — End Update (segunda dimensión, sin dragón) (Spec)
 
-> **Estado:** `[PROSPECTIVA]`
+> **Estado:** `[EN CURSO]` (2026-12-15)
 
 > Documento creado a partir de: `docs/Notas del usuario.md` (sección
 > "Dimensiones: Nether y End", 2026-08-15) y la entrevista 2026-08-15
@@ -9,9 +9,8 @@
 > siguen **Won't hasta abrir sus fases** (F24 desbloquea la infraestructura;
 > esta fase extiende a la segunda dimensión).
 > Fecha: 2026-08-15 · Proyecto: clon de Minecraft.
-> Estado: **prospectiva (sin implementar)** — prerrequisito: **Fase 24
-> cerrada** (reusa la infraestructura de dimensiones: guardado por
-> carpeta, posición por dimensión, protocolo WS).
+> Estado: **EN CURSO (2026-12-15)** — prerrequisito: **Fase 24
+> cerrada** (cumplido).
 
 ## 0. Origen (de dónde sale cada tarea)
 

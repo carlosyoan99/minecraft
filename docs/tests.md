@@ -92,7 +92,7 @@ Three/DOM para forzarlos.
 > reporte uniforme que parsea `run.js` (`N OK, M FAIL` + `# checks
 > fallidos`), `mkPlayer`, `withRandom` (LCG determinista) y `loaderESM`.
 
-## Suite unitaria (80 tests)
+## Suite unitaria (81 tests)
 
 > Orden de `UNIT` en `tests/run.js`. El `(*)` marca tests que importan código
 > del cliente (`public/`) como ESM.

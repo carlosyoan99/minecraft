@@ -100,8 +100,8 @@
  *   spawnGraceUntil: number,
  *   lastThrowAt?: number,
  *   inMenu?: boolean,
- *   dimension?: "overworld" | "nether",
- *   positions?: { overworld?: { x: number, y: number, z: number, yaw?: number, pitch?: number } | null, nether?: { x: number, y: number, z: number, yaw?: number, pitch?: number } | null }
+ *   dimension?: "overworld" | "nether" | "end",
+ *   positions?: { overworld?: { x: number, y: number, z: number, yaw?: number, pitch?: number } | null, nether?: { x: number, y: number, z: number, yaw?: number, pitch?: number } | null, end?: { x: number, y: number, z: number, yaw?: number, pitch?: number } | null }
  * }} Player
  */
 
@@ -119,7 +119,8 @@
  *   writeChunkFile: (key: string, arr: Uint8Array) => void,
  *   readChunkFile: (file: string, name?: string) => object|null,
  *   atomicWrite: (file: string, data: string) => void,
- *   generateChunk: Function,
+   *   generateChunk: Function,
+  *   generateChunkAsync: Function,
  *   reinitNoise: (seed: string) => void,
  *   SEA_LEVEL: number,
  *   WORLD_SEA_LEVEL: number,

@@ -34,8 +34,8 @@
 ### B — Generación del Nether (128 bloques)
 
 - **`generateNetherChunk`** reusa el formato de chunk v6 (16×128×16) con
-  **offset re-anclado: el Nether ocupa Y 0..127** — capa 0 = bedrock (piso),
-  capa 127 = bedrock (techo), entre medias netherrack con **cuevas masivas**
+  **mismo rango Y=-64..63** (formato v6) — Y=-64 = bedrock (piso),
+  Y=+63 = bedrock (techo), entre medias netherrack con **cuevas masivas**
   (ruido 3D generoso) y **lagos de lava** (bloque `LAVA` existente) en las
   zonas bajas. Sin cielo/luz solar (nivel de luz bajo constante).
 - **2 biomas simplificados** por bandas de ruido: **Nether Wastes**
@@ -105,8 +105,8 @@ tesela + receta + icono (regla `AGENTS.md`).
 | `world/<semilla>/nether/` | ruta | Persistencia propia del nether (opción B) |
 | `positions: {overworld, nether}` | campos opcionales | Posición por dimensión (retrocompat) |
 | `enter_dimension` / `dimension_change` | eventos WS | Cambio de dimensión reusando `init` |
-| `generateNetherChunk(cx,cz)` | — | Terreno del nether (Y 0..127, bedrock piso/techo) |
-| `seed = hash(semilla + "nether")` | — | Semilla derivada determinista |
+| `generateNetherChunk(cx,cz)` | — | Terreno del nether (Y=-64..+63, bedrock piso/techo) |
+| `seed` | igual que overworld | Misma semilla; el Nether reusa el seed del overworld |
 | `OBSIDIAN` / `PORTAL` / 15 bloques | B/I nuevos | Bloques del nether sincronizados |
 | `mob-species.js` | 4 subclases | zombified piglin, ghast, blaze, magma cube |
 | 8:1 | conversión | Teletransporte overworld→nether |

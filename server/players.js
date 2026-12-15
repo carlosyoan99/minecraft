@@ -287,12 +287,18 @@ class Player {
 		// net.js contra constants.PLAYER_SKINS). Default defensivo: cualquier
 		// instancia sin skin (tests, restore) tiene una válida.
 		this.skin = fields.skin || "steve";
-		// Fase 24 (A2): dimensión activa y posiciones por dimensión.
-		this.dimension = fields.dimension === "nether" ? "nether" : "overworld";
+		// Fase 24/25 (A2): dimensión activa y posiciones por dimensión.
+		this.dimension =
+			fields.dimension === "nether"
+				? "nether"
+				: fields.dimension === "end"
+					? "end"
+					: "overworld";
 		const basePos = { x: fields.x || 0, y: fields.y || 0, z: fields.z || 0, yaw: fields.yaw || 0, pitch: fields.pitch || 0 };
 		this.positions = (fields.positions && typeof fields.positions === "object") ? { ...fields.positions } : {};
 		if (!this.positions.overworld) this.positions.overworld = { ...basePos };
 		if (!this.positions.nether) this.positions.nether = null;
+		if (!this.positions.end) this.positions.end = null;
 	}
 
 	// --- Inventario (Fase 13, C3) ---

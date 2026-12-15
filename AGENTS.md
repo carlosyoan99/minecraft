@@ -148,8 +148,8 @@ Verificado por tests, pero hay que actualizarlas en el mismo cambio:
 ## Fuera de alcance (no hacer sin preguntar)
 
 - BD externa, autenticación/cuentas, redstone, clima, aldeas generadas.
-- Dimensiones: el Nether está implementado (Fase 24 cerrada); el End sigue
-  bloqueado hasta abrir la Fase 25.
+- Dimensiones: el Nether está implementado (Fase 24 cerrada); el End está
+  en curso (Fase 25, sin dragón).
 - Optimización prematura (greedy meshing ya hecho, workers...) salvo que
   una spec de `docs/` lo indique.
 - **Adelantar trabajo de fases futuras**: las fases 0 a 22.1 están

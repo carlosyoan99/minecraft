@@ -14,11 +14,11 @@
 
 | | |
 | --- | --- |
-| **Fase** | **(ninguna activa — F24 cerrada 2026-12-15)** |
-| **Rama** | `main` |
-| **Trabajo en curso** | F24 cerrada: E2E de dimensiones (`e2e-dimensiones.js`), auditoría (`audit-fase24.js`), H5 cliente TS+Vite cableado. |
-| **Bloqueantes** | H6 (servidor Rust/Go) bloqueado por falta de toolchain. |
-| **Próximo paso** | Abrir F25 (End Update) o Sprint 2 (persistencia) según roadmap. |
+| **Fase** | **Fase 25 — End Update (segunda dimensión, sin dragón)** ([spec](docs/spec/fase25-spec.md)) |
+| **Rama** | `fase25-end` (desde `main`, F24 cerrada) |
+| **Trabajo en curso** | A0/A3: infraestructura de dimensiones ampliada a "end" (constants, state, players, net-init, save-players); H6 reprogramado a post-F25. |
+| **Bloqueantes** | Ninguno. |
+| **Próximo paso** | A1 generación End (islas flotantes + isla principal), A2 bloques, A3 endermite, A4 portal de regreso + persistencia. |
 
 > **Fase 23 cerrada (2026-12-14)** — diferidos de la F22: Lush Caves
 > (`MOSS_BLOCK` 123, `GLOW_BERRIES` 124, `AZALEA` 125; IDs renumerados
@@ -115,7 +115,7 @@ suite **65/65 unitarios**, **E2E 7/7**, `--audit` 9/9 verdes, biome
 | --- | --- | --- |
 | 23 — Diferidos de la F22 | [`fase23-spec.md`](docs/spec/fase23-spec.md) | F22 cerrada ✅ |
 | 24 — Nether Update | [`fase24-spec.md`](docs/spec/fase24-spec.md) | ✅ Cerrada (2026-12-15) |
-| 25 — End Update (sin dragón) | [`fase25-spec.md`](docs/spec/fase25-spec.md) | F24 cerrada ✅ |
+| 25 — End Update (sin dragón) | [`fase25-spec.md`](docs/spec/fase25-spec.md) | 🔄 EN CURSO (2026-12-15) |
 
 Grafo de dependencias completo: [`DEPENDENCIAS.md`](DEPENDENCIAS.md).
 

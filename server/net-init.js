@@ -25,7 +25,12 @@ function setWorldTimeFn(/** @type {() => number} */ fn) {
 }
 
 function buildInitData(p) {
-	const dim = p.dimension === "nether" ? "nether" : "overworld";
+	const dim =
+		p.dimension === "nether"
+			? "nether"
+			: p.dimension === "end"
+				? "end"
+				: "overworld";
 	const dimState = state.getDim(dim);
 	const chunkData = {};
 	// Fase 7 (auditoría): solo los chunks dentro del radio de render del
