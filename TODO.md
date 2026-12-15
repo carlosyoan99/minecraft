@@ -1401,10 +1401,10 @@
 - [x] A1 Persistencia por dimensión (opción B): `worldPaths`/contexto por
       dimensión, `world/<semilla>/nether/` (`chunks/` + `world.json`
       propios); raíz queda como overworld; cola dirty/chunks aislada
-- [ ] A2 Posición del jugador por dimensión: `dimension` +
+- [x] A2 Posición del jugador por dimensión: `dimension` +
       `positions: {overworld, nether}` retrocompatibles en `players/` —
       inventario/salud/XP compartidos; `SCHEMA_VERSION` 6 intacto
-- [ ] A3 Protocolo WS: `enter_dimension` (C→S, validado server-side) +
+- [x] A3 Protocolo WS: `enter_dimension` (C→S, validado server-side) +
       `dimension_change/init` (S→C) reusando `sendInit`; reset estado
       cliente (chunks/mobs/proyectiles/partículas/cielo/audio)
 - [x] B1 Generación del Nether (128 bloques, **mismo rango Y=-64..63**):
@@ -1421,12 +1421,12 @@
       (deambular/perseguir) y spawn en el Nether
 - [x] D2 Fortaleza del Nether: pasillos de nether bricks + cofres de loot
       (blaze spawnean en el Nether)
-- [ ] E1 Portal: `OBSIDIAN` (pico de diamante) + marco 4×5 que se activa
+- [x] E1 Portal: `OBSIDIAN` (pico de diamante) + marco 4×5 que se activa
       al completarse → interior `PORTAL` no sólido; romper marco lo apaga
-- [ ] E2 Teletransporte 8:1 (X/Z) con búsqueda de portal existente o
+- [x] E2 Teletransporte 8:1 (X/Z) con búsqueda de portal existente o
       creación de portal seguro (sin lava), cooldown anti-bucle; volver
       restaura posición (A2)
-- [ ] E3 Reglas Nether: agua no colocable, cama rechazada sin explosión
+- [x] E3 Reglas Nether: agua no colocable, cama rechazada sin explosión
 - [ ] F1 Tests específicos: `unit-fase24.js` (aislamiento, persistencia,
       posiciones, validación enter_dimension, generación/biomas, bloques,
       mobs, fortaleza, portal, 8:1+portal seguro+cooldown, agua/cama) + E2E

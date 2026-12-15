@@ -1569,7 +1569,7 @@ for (const id of [198, 199]) ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 for (const id of [123, 124, 125])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 // Fase 24 (Nether): bloques base.
-for (const id of [67,68,69,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114])
+for (const id of [67,68,69,115,116,117,118,119,120,121,122,126,127,128,129,130,131,132,133])
 	ICONS[id] = (g, rng) => drawBlockIcon(id, g, rng);
 // Fase 21.5 (D6): jukebox, pintura y note block (189-191) — cubo con su color.
 for (const id of [189, 190, 191])

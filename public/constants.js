@@ -228,22 +228,22 @@ export const BLOCK_COLORS = {
 	67: 0x2f1f2f,  // OBSIDIAN
 	68: 0x8a3fcf,  // PORTAL
 	69: 0x7a3a3a,  // NETHERRACK
-	99: 0x6a4a3a,  // SOUL_SAND
-	100: 0x5a4a3a, // SOUL_SOIL
-	101: 0xf2d27a, // GLOWSTONE
-	102: 0x3a2226, // NETHER_BRICKS
-	103: 0xa04a2a, // MAGMA_BLOCK
-	104: 0x4f4f55, // BASALT
-	105: 0x2a2428, // BLACKSTONE
-	106: 0x7a2f3a, // CRIMSON_NYLIUM
-	107: 0x2a7a6a, // WARPED_NYLIUM
-	108: 0xb03030, // CRIMSON_FUNGUS
-	109: 0x1fa07a, // WARPED_FUNGUS
-	110: 0x7a1f2a, // CRIMSON_ROOTS
-	111: 0x1f7a6a, // WARPED_ROOTS
-	112: 0xf2c86a, // SHROOMLIGHT
-	113: 0xa03030, // NETHER_WART_BLOCK
-	114: 0x1f8a6a  // WARPED_WART_BLOCK
+	115: 0x6a4a3a,  // SOUL_SAND
+	116: 0x5a4a3a, // SOUL_SOIL
+	117: 0xf2d27a, // GLOWSTONE
+	118: 0x3a2226, // NETHER_BRICKS
+	119: 0xa04a2a, // MAGMA_BLOCK
+	120: 0x4f4f55, // BASALT
+	121: 0x2a2428, // BLACKSTONE
+	122: 0x7a2f3a, // CRIMSON_NYLIUM
+	126: 0x2a7a6a, // WARPED_NYLIUM
+	127: 0xb03030, // CRIMSON_FUNGUS
+	128: 0x1fa07a, // WARPED_FUNGUS
+	129: 0x7a1f2a, // CRIMSON_ROOTS
+	130: 0x1f7a6a, // WARPED_ROOTS
+	131: 0xf2c86a, // SHROOMLIGHT
+	132: 0xa03030, // NETHER_WART_BLOCK
+	133: 0x1f8a6a  // WARPED_WART_BLOCK
 };
 export const BLOCK_NAMES = {
 	1: "Tierra",
@@ -428,22 +428,22 @@ export const BLOCK_NAMES = {
 	67: "Obsidiana",
 	68: "Portal del Nether",
 	69: "Netherrack",
-	99: "Arena de almas",
-	100: "Tierra de almas",
-	101: "Piedra luminosa",
-	102: "Ladrillos del Nether",
-	103: "Bloque de magma",
-	104: "Basalto",
-	105: "Piedra negra",
-	106: "Nilio carmesí",
-	107: "Nilio distorsionado",
-	108: "Hongo carmesí",
-	109: "Hongo distorsionado",
-	110: "Raíces carmesí",
-	111: "Raíces distorsionadas",
-	112: "Hongo luminoso",
-	113: "Bloque de verruga del Nether",
-	114: "Bloque de verruga distorsionada"
+	115: "Arena de almas",
+	116: "Tierra de almas",
+	117: "Piedra luminosa",
+	118: "Ladrillos del Nether",
+	119: "Bloque de magma",
+	120: "Basalto",
+	121: "Piedra negra",
+	122: "Nilio carmesí",
+	126: "Nilio distorsionado",
+	127: "Hongo carmesí",
+	128: "Hongo distorsionado",
+	129: "Raíces carmesí",
+	130: "Raíces distorsionadas",
+	131: "Hongo luminoso",
+	132: "Bloque de verruga del Nether",
+	133: "Bloque de verruga distorsionada"
 };
 export const WATER = 20;
 export const SAND = 6; // Fase 10: paridad con server/constants.js (contexto musical por bioma)
@@ -885,22 +885,22 @@ export const AZALEA = 125;
 export const OBSIDIAN = 67;
 export const PORTAL = 68;
 export const NETHERRACK = 69;
-export const SOUL_SAND = 99;
-export const SOUL_SOIL = 100;
-export const GLOWSTONE = 101;
-export const NETHER_BRICKS = 102;
-export const MAGMA_BLOCK = 103;
-export const BASALT = 104;
-export const BLACKSTONE = 105;
-export const CRIMSON_NYLIUM = 106;
-export const WARPED_NYLIUM = 107;
-export const CRIMSON_FUNGUS = 108;
-export const WARPED_FUNGUS = 109;
-export const CRIMSON_ROOTS = 110;
-export const WARPED_ROOTS = 111;
-export const SHROOMLIGHT = 112;
-export const NETHER_WART_BLOCK = 113;
-export const WARPED_WART_BLOCK = 114;
+	export const SOUL_SAND = 115;
+export const SOUL_SOIL = 116;
+export const GLOWSTONE = 117;
+export const NETHER_BRICKS = 118;
+export const MAGMA_BLOCK = 119;
+export const BASALT = 120;
+export const BLACKSTONE = 121;
+export const CRIMSON_NYLIUM = 122;
+export const WARPED_NYLIUM = 126;
+export const CRIMSON_FUNGUS = 127;
+export const WARPED_FUNGUS = 128;
+export const CRIMSON_ROOTS = 129;
+export const WARPED_ROOTS = 130;
+export const SHROOMLIGHT = 131;
+export const NETHER_WART_BLOCK = 132;
+export const WARPED_WART_BLOCK = 133;
 export const MUSIC_DISC_CAT = 275;
 export const MUSIC_DISC_13 = 276;
 // Fase 22 (A4): minerales en bruto — se funden en el horno.

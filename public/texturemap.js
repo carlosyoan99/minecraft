@@ -213,22 +213,22 @@ const BLOCK_TEX = {
 	67: { all: 3 }, // obsidiana
 	68: { all: 3 }, // portal
 	69: { all: 3 }, // netherrack
-	99: { all: 7 }, // arena de almas
-	100: { all: 0 }, // tierra de almas
-	101: { all: 7 }, // piedra luminosa (glowstone)
-	102: { all: 9 }, // ladrillos del nether
-	103: { all: 7 }, // bloque de magma
-	104: { all: 3 }, // basalto
-	105: { all: 3 }, // piedra negra
-	106: { all: 1 }, // nilio carmesí
-	107: { all: 1 }, // nilio distorsionado
-	108: { all: 34 }, // hongo carmesí (cross)
-	109: { all: 35 }, // hongo distorsionado (cross)
-	110: { all: 33 }, // raíces carmesí (cross)
-	111: { all: 33 }, // raíces distorsionadas (cross)
-	112: { all: 7 }, // hongo luminoso (shroomlight)
-	113: { all: 6 }, // bloque de verruga del nether
-	114: { all: 6 } // bloque de verruga distorsionada
+	115: { all: 7 }, // arena de almas
+	116: { all: 0 }, // tierra de almas
+	117: { all: 7 }, // piedra luminosa (glowstone)
+	118: { all: 9 }, // ladrillos del nether
+	119: { all: 7 }, // bloque de magma
+	120: { all: 3 }, // basalto
+	121: { all: 3 }, // piedra negra
+	122: { all: 1 }, // nilio carmesí
+	126: { all: 1 }, // nilio distorsionado
+	127: { all: 34 }, // hongo carmesí (cross)
+	128: { all: 35 }, // hongo distorsionado (cross)
+	129: { all: 33 }, // raíces carmesí (cross)
+	130: { all: 33 }, // raíces distorsionadas (cross)
+	131: { all: 7 }, // hongo luminoso (shroomlight)
+	132: { all: 6 }, // bloque de verruga del nether
+	133: { all: 6 } // bloque de verruga distorsionada
 };
 
 // Devuelve el índice de tesela para un bloque y una cara.
