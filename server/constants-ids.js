@@ -247,6 +247,11 @@ const B = {
 	TUFF: 198, // ID canónico (única definición; ver nota en la F21.5)
 	CALCITE: 199,
 	// ============================================================
+	// Fase 25 (A2): bloques del End (IDs libres ≤255: 99, 186).
+	// ============================================================
+	END_STONE: 99,
+	END_STONE_BRICKS: 186,
+	// ============================================================
 	// Fase 23 (A1): Lush Caves — musgo, bayas luminosas y azalea. IDs 123-125:
 	// el 200/201 chocaba con las herramientas (pico de madera 200 / piedra 201)
 	// y el picker pintaba picos en vez de bloques. Deben ser ≤ 255: los chunks
@@ -369,19 +374,18 @@ const I = {
 	COOKED_PORKCHOP: 112,
 	COOKED_CHICKEN: 113,
 	COOKED_MUTTON: 114, // comida cocinada
-	WHEAT: 115,
-	CARROT: 116,
-	SEEDS: 117, // comida de cría de animales (se obtiene de la hierba)
-	RABBIT: 118,
-	COOKED_RABBIT: 119, // conejo crudo (Fase 5: nuevo pasivo) y asado
-	STRING: 120, // hilo: drop de la araña (Fase 5)
-	// Fase 18 (C-3): zanahoria ya existía (116); patata y patata al horno son
-	// ítems NUEVOS (121/122) sincronizados en ambos constants + receta de horno.
-	POTATO: 121, // patata cruda — comestible (1 hambre), se cocina al horno
-	BAKED_POTATO: 122, // patata al horno — 5 hambre (MC)
-	LEATHER: 132, // cuero: drop de la vaca y el conejo, material de la armadura de cuero (Fase 7)
+	WHEAT: 283,
+	CARROT: 284,
+	SEEDS: 285, // comida de cría de animales (se obtiene de la hierba)
+	RABBIT: 286,
+	COOKED_RABBIT: 287, // conejo crudo (Fase 5: nuevo pasivo) y asado
+	STRING: 288, // hilo: drop de la araña (Fase 5)
+	// Fase 18 (C-3): patata y patata al horno son ítems (289/290)
+	POTATO: 289, // patata cruda — comestible (1 hambre), se cocina al horno
+	BAKED_POTATO: 290, // patata al horno — 5 hambre (MC)
+	LEATHER: 291, // cuero: drop de la vaca y el conejo, material de la armadura de cuero (Fase 7)
 	// Fase 9 (Bloque F): comida y materiales nuevos
-	BREAD: 133, // pan: 3 trigo → 1 pan
+	BREAD: 292, // pan: 3 trigo → 1 pan
 	COD: 134, // pescado crudo (drop del pescado/cofre de loot)
 	COOKED_COD: 135, // pescado cocinado (horno)
 	BONE: 136, // hueso: drop del esqueleto (→ harina de hueso)

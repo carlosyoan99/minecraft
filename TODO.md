@@ -1474,17 +1474,20 @@
 > **El dragón del End queda descartado temporalmente** (cristales/ciudad/
 > élitro/levitación → inspiración Futuro, documentado).
 
-- [ ] A1 Generación del End: islas flotantes de end stone sobre vacío
+- [x] A1 Generación del End: islas flotantes de end stone sobre vacío
       (ruido 2D) + isla principal con pilares de obsidiana decorativos
-      (sin dragón ni cristales); determinista
-- [ ] A2 Bloques (~6): end stone, end stone bricks, purpur (bloque/pilar),
-      end rod (luz), chorus plant/flower **estáticos** (sin crecimiento);
+      (sin dragón ni cristales); determinista (end-gen.js, dispatch en
+      generation.js)
+- [ ] A2 Bloques (~6): end stone, end stone bricks (añadidos: IDs 99, 186);
+      purpur (bloque/pilar), end rod (luz), chorus plant/flower estáticos
+      pendientes — bloqueados por espacio de IDs (solo 2 libres ≤255);
       B/I + tesela + receta/icono
 - [ ] A3 Mobs: enderman (ya existe, spawn en End) + endermite (hostil
       pequeño, spawn por ender pearl o natural, desaparece tras 2 min)
 - [ ] A4 Portal de regreso al overworld (posición restaurada en
-      `positions.overworld`) + persistencia `world/<semilla>/end/` +
-      `positions.end`; `SCHEMA_VERSION` 6 intacto
+      `positions.overworld`) — portal pendiente; persistencia
+      `world/<semilla>/end/` + `positions.end` implementada (infra);
+      `SCHEMA_VERSION` 6 intacto
 - [ ] B1 Cierre y auditoría de Fase 25: suite + E2E + `--audit` +
       `unit-fase25` en verde + manual (explorar end, end stone/chorus,
       endermite, volver por el portal); `SCHEMA_VERSION` 6 intacto; docs

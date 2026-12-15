@@ -263,6 +263,7 @@ function tuffCalciteAt(wx, y, wz) {
 // sin agua) y la semilla derivada `${semilla}:nether`.
 // ============================================================
 const netherGen = require("./nether-gen.js");
+const endGen = require("./end-gen.js");
 
 function generateChunk(cx, cz, dim = "overworld") {
 	const dimState = state.getDim(dim);
@@ -297,6 +298,12 @@ function generateChunk(cx, cz, dim = "overworld") {
 			data[li] = B.CHEST;
 			dimState.chests.set(`${cx8},1,${cz8}`, chests.lootSlots());
 		}
+		chunks.set(key, data);
+		return data;
+	}
+	if (dim === "end") {
+		// Fase 25 (A1): el chunk lo construye end-gen.js.
+		const data = endGen.generateEndChunk(cx, cz);
 		chunks.set(key, data);
 		return data;
 	}

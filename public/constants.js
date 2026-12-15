@@ -220,6 +220,9 @@ export const BLOCK_COLORS = {
 	// Fase 23 (A4): tuff (gris volcánico) y calcita (blanco/gris claro)
 	198: 0x8f8f8f,
 	199: 0xe8e8e0,
+	// Fase 25 (A2): bloques del End
+	99: 0xd9d9d9,  // END_STONE
+	186: 0xc8c8c0, // END_STONE_BRICKS
 	// Fase 23 (A1): Lush Caves
 	123: 0x5a8a3a,
 	124: 0xd8a040,
@@ -579,17 +582,19 @@ export const ITEM_NAMES = {
 	112: "Chuleta de cerdo cocinada",
 	113: "Pollo cocinado",
 	114: "Cordero cocinado",
-	115: "Trigo",
-	116: "Zanahoria",
-	117: "Semillas", // comida de cría de animales
-	118: "Conejo crudo",
-	119: "Conejo asado", // Fase 5: nuevo pasivo y su cocinado
-	120: "Hilo", // Fase 5: drop de la araña (4 hilos → lana)
+	// Fase 24: los ítems 115-122/132-133 se movieron a 283-292 para liberar
+	// IDs de bloques nether (sin colisión en el Uint8Array del chunk).
+	283: "Trigo",
+	284: "Zanahoria",
+	285: "Semillas", // comida de cría de animales
+	286: "Conejo crudo",
+	287: "Conejo asado", // Fase 5: nuevo pasivo y su cocinado
+	288: "Hilo", // Fase 5: drop de la araña (4 hilos → lana)
 	// Fase 18 (C-3): patata y patata al horno (comida nueva)
-	121: "Patata", // cruda — se cocina al horno
-	122: "Patata al horno", // horno: patata → patata al horno
-	132: "Cuero", // Fase 7: drop de la vaca/conejo, material de la armadura de cuero
-	133: "Pan", // Fase 9 (F)
+	289: "Patata", // cruda — se cocina al horno
+	290: "Patata al horno", // horno: patata → patata al horno
+	291: "Cuero", // Fase 7: drop de la vaca/conejo, material de la armadura de cuero
+	292: "Pan", // Fase 9 (F)
 	134: "Pescado crudo", // Fase 9 (F)
 	135: "Pescado cocinado", // Fase 9 (F)
 	136: "Hueso", // Fase 9 (F): drop del esqueleto
@@ -867,6 +872,9 @@ export const SCULK_VEIN = 197;
 // Fase 23 (A4): bloques decorativos subterráneos.
 export const TUFF = 198;
 export const CALCITE = 199;
+// Fase 25 (A2): bloques del End
+export const END_STONE = 99;
+export const END_STONE_BRICKS = 186;
 // Fase 23 (A3): Armor Trims — color = nombre del tinte aplicado al ítem.
 // Sincronizado con TRIM_DYES de server/crafting.js (5 tintes existentes).
 export const TRIM_COLORS = {
@@ -921,11 +929,11 @@ export const ARMOR_SLOT_NAMES = ["helmet", "chestplate", "leggings", "boots"];
 // Fase 21.5 (B4): botella de miel (264).
 // OJO: este Set se parsea con regex en unit-sync — sin comentarios dentro.
 export const FOOD_ITEMS = new Set([
-	107, 108, 109, 110, 111, 112, 113, 114, 118, 119, 133, 134, 135, 116, 121,
-	122, 264
+	107, 108, 109, 110, 111, 112, 113, 114, 286, 287, 292, 134, 135, 284, 289,
+	290, 264
 ]);
 // Azadas (Fase 9, C): convierten tierra/césped en tierra arada (clic derecho).
 export const HOES = new Set([240, 241, 242, 243, 244]);
 // Ítems de cría de animales: clic derecho sobre un animal con estos en mano
 // (trigo → vaca/oveja, zanahoria → cerdo, semillas → pollo)
-export const BREED_FOOD = new Set([115, 116, 117, 246]); // Fase 22 (D1): + SLIME_BALL para rana
+export const BREED_FOOD = new Set([283, 284, 285, 246]); // Fase 22 (D1): + SLIME_BALL para rana
